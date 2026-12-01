@@ -3,7 +3,13 @@ import {
   getAccessibilityZoneLineStyle,
   getSiteBounds,
   getSiteCenter,
-  getTransportSpeed,
+  hasGeometry,
+  isGeometryLoaded,
+  getAreaLabelPosition,
+  getAreaLineStyle,
+  getCategoryLegend,
+  getAreaSpeed,
+  getAreaTransport,
   groupAccessibilityZones,
   isTransportType,
 } from '../utils';
@@ -37,25 +43,51 @@ describe('isTransportType', () => {
   });
 });
 
+describe('getAreaTransport', () => {
+  it('resolves the mode of transport of an area', () => {
+    expect(getAreaTransport(createArea('1', 'A', 'Kävely 4,6 km/h', 5))).toBe('walking');
+    expect(getAreaTransport(createArea('1', 'A', 'pyöräily, 10 km/h', 5))).toBe('cycling');
+    expect(getAreaTransport(createArea('1', 'A', 'bussi', 5))).toBeNull();
+  });
+});
+
 describe('groupAccessibilityZones', () => {
-  it('groups areas by site and transport type', () => {
-    const groups = groupAccessibilityZones(schoolAreas, getCategory('schoolsWalking'));
+  it('groups walking and cycling areas of a site together', () => {
+    const groups = groupAccessibilityZones(schoolAreas, getCategory('schools'));
 
     expect(groups.map(group => group.name)).toEqual(['Kastun päiväkoti', 'Paattisten koulu']);
     const paattinen = groups[1];
-    expect(paattinen.id).toBe('schoolsWalking-Paattisten koulu');
-    expect(paattinen.category).toBe('schoolsWalking');
-    expect(paattinen.transport).toBe('walking');
-    expect(paattinen.minutes).toEqual([5, 10]);
-    // Largest area first, so that smaller areas are drawn on top of it.
-    expect(paattinen.areas.map(area => area.id)).toEqual(['1', '2']);
+    expect(paattinen.id).toBe('schools-Paattisten koulu');
+    expect(paattinen.category).toBe('schools');
+    expect(paattinen.modes).toEqual([
+      { transport: 'walking', minutes: [5, 10], speed: null },
+      { transport: 'cycling', minutes: [5], speed: null },
+    ]);
+    expect(groups[0].modes).toEqual([
+      { transport: 'walking', minutes: [20], speed: '4 km/h' },
+      { transport: 'cycling', minutes: [10], speed: '10 km/h' },
+    ]);
   });
 
-  it('does not include other transport types', () => {
-    const groups = groupAccessibilityZones(schoolAreas, getCategory('schoolsCycling'));
+  it('sorts the areas from the largest to the smallest by the reach of the mode of transport', () => {
+    const groups = groupAccessibilityZones(schoolAreas, getCategory('schools'));
 
-    expect(groups.map(group => group.name)).toEqual(['Kastun päiväkoti', 'Paattisten koulu']);
-    expect(groups.flatMap(group => group.areas).map(area => area.id)).toEqual(['5', '3']);
+    expect(groups[1].areas.map(area => area.id)).toEqual(['3', '1', '2']);
+    expect(groups[0].areas.map(area => area.id)).toEqual(['5', '4']);
+  });
+
+  it('does not include areas of other transport types', () => {
+    const groups = groupAccessibilityZones(schoolAreas, getCategory('schools'));
+
+    expect(groups.flatMap(group => group.areas).map(area => area.id)).not.toContain('6');
+  });
+
+  it('does not include areas without a travel time', () => {
+    const areas = [createArea('1', 'Kohmo', 'kävely', 5), createArea('2', 'Kohmo', 'kävely', undefined)];
+    const [group] = groupAccessibilityZones(areas, getCategory('busStops'));
+
+    expect(group.areas.map(area => area.id)).toEqual(['1']);
+    expect(group.modes).toEqual([{ transport: 'walking', minutes: [5], speed: null }]);
   });
 
   it('separates sites with the same name by the site id of the backend, also in the name', () => {
@@ -68,19 +100,19 @@ describe('groupAccessibilityZones', () => {
       createSiteArea('2', 10, 'Asema (Kaarina)'),
       createSiteArea('3', 5, 'Asema (Kaarina)'),
     ];
-    const groups = groupAccessibilityZones(areas, getCategory('busStopsWalking'));
+    const groups = groupAccessibilityZones(areas, getCategory('busStops'));
 
     expect(groups.map(group => group.id)).toEqual([
-      'busStopsWalking-Asema (Kaarina)',
-      'busStopsWalking-Asema (Turku)',
+      'busStops-Asema (Kaarina)',
+      'busStops-Asema (Turku)',
     ]);
     expect(groups.map(group => group.name)).toEqual(['Asema (Kaarina)', 'Asema (Turku)']);
     expect(groups.map(group => group.areas.map(area => area.id))).toEqual([['2', '3'], ['1']]);
   });
 
   it('returns an empty array for empty data', () => {
-    expect(groupAccessibilityZones([], getCategory('busStopsWalking'))).toEqual([]);
-    expect(groupAccessibilityZones(undefined, getCategory('busStopsWalking'))).toEqual([]);
+    expect(groupAccessibilityZones([], getCategory('busStops'))).toEqual([]);
+    expect(groupAccessibilityZones(undefined, getCategory('busStops'))).toEqual([]);
   });
 });
 
@@ -95,11 +127,15 @@ describe('getAccessibilityZoneLineStyle', () => {
     expect(getAccessibilityZoneLineStyle(2, 'walking', false).color).toBe('rgba(163, 79, 0, 255)');
   });
 
-  it('separates rings by line width on the contrast map', () => {
+  it('separates rings by bright colors on the contrast map', () => {
     expect(getAccessibilityZoneLineStyle(1, 'walking', true)).toEqual({
-      color: 'rgba(255, 255, 255, 255)', weight: 5, dashArray: '12 6 3',
+      color: 'rgba(86, 180, 233, 255)', weight: 4, dashArray: '12 6 3',
     });
-    expect(getAccessibilityZoneLineStyle(2, 'cycling', true).weight).toBe(3);
+    const colors = [0, 1, 2, 3, 4, 5].map(ringIndex => getAccessibilityZoneLineStyle(ringIndex, 'cycling', true).color);
+    expect(new Set(colors).size).toBe(6);
+    // White, the color of the map, is the last one, also for rings without a color of their own.
+    expect(colors[5]).toBe('rgba(255, 255, 255, 255)');
+    expect(getAccessibilityZoneLineStyle(6, 'cycling', true).color).toBe('rgba(255, 255, 255, 255)');
   });
 
   it('falls back to black for rings without a color', () => {
@@ -108,11 +144,73 @@ describe('getAccessibilityZoneLineStyle', () => {
   });
 });
 
+describe('hasGeometry', () => {
+  it('is true only for groups with areas whose geometries have been fetched', () => {
+    const coords = [[[60.1, 22.1], [60.2, 22.2], [60.3, 22.3]]];
+    expect(hasGeometry({ areas: [{ geometry_coords: coords }] })).toBe(true);
+    expect(hasGeometry({ areas: [{}] })).toBe(false);
+    expect(hasGeometry({ areas: [] })).toBe(false);
+    expect(isGeometryLoaded({ areas: [] })).toBe(true);
+    expect(isGeometryLoaded({ areas: [{}] })).toBe(false);
+    expect(isGeometryLoaded({ areas: [{}], geometryError: true })).toBe(true);
+  });
+});
+
+describe('getAreaLineStyle', () => {
+  it('styles a travel time the same way at every site of the category', () => {
+    const groups = groupAccessibilityZones(schoolAreas, getCategory('schools'));
+    // Travel times of the category: 5, 10 and 20 minutes.
+    expect(groups.map(group => group.legendMinutes)).toEqual([[5, 10, 20], [5, 10, 20]]);
+    const areaStyle = id => {
+      const group = groups.find(item => item.areas.some(area => area.id === id));
+      return getAreaLineStyle(group, group.areas.find(area => area.id === id), false);
+    };
+
+    expect(areaStyle('2')).toEqual(getAccessibilityZoneLineStyle(0, 'walking', false));
+    expect(areaStyle('1')).toEqual(getAccessibilityZoneLineStyle(1, 'walking', false));
+    expect(areaStyle('3')).toEqual(getAccessibilityZoneLineStyle(0, 'cycling', false));
+    // 10 minutes has the same color at both sites, 20 minutes its own one.
+    expect(areaStyle('5').color).toBe(areaStyle('1').color);
+    expect(areaStyle('4')).toEqual(getAccessibilityZoneLineStyle(2, 'walking', false));
+  });
+});
+
+describe('getAreaLabelPosition', () => {
+  const polygon = [[[60.40, 22.20], [60.50, 22.25], [60.45, 22.30], [60.35, 22.22]]];
+  it('puts the label of a walking area at its north and of a cycling area at its south', () => {
+    expect(getAreaLabelPosition({ ...createArea('1', 'A', 'Kävely 4,6 km/h', 5), geometry_coords: polygon }))
+      .toEqual([60.50, 22.25]);
+    expect(getAreaLabelPosition({ ...createArea('1', 'A', 'Pyöräily 15 km/h', 5), geometry_coords: polygon }))
+      .toEqual([60.35, 22.22]);
+    expect(getAreaLabelPosition({ ...createArea('1', 'A', 'kävely', 5), geometry_coords: undefined })).toBeNull();
+  });
+});
+
+describe('getCategoryLegend', () => {
+  it('has the travel times of the category and the speed of a mode only if it is the same at every site', () => {
+    const groups = groupAccessibilityZones(schoolAreas, getCategory('schools'));
+
+    expect(getCategoryLegend(groups)).toEqual({
+      minutes: [5, 10, 20],
+      modes: [
+        { transport: 'walking', speed: null },
+        { transport: 'cycling', speed: null },
+      ],
+    });
+    const kastu = groups.filter(group => group.name === 'Kastun päiväkoti');
+    expect(getCategoryLegend(kastu).modes).toEqual([
+      { transport: 'walking', speed: '4 km/h' },
+      { transport: 'cycling', speed: '10 km/h' },
+    ]);
+    expect(getCategoryLegend([])).toEqual({ minutes: [], modes: [] });
+  });
+});
+
 describe('site location helpers', () => {
   const group = {
-    id: 'busStopsWalking-Kauppatori',
+    id: 'busStops-Kauppatori',
     name: 'Kauppatori',
-    category: 'busStopsWalking',
+    category: 'busStops',
     areas: [
       {
         extra: { minuutit: 10, kulkumuoto: 'Kävely 4,6 km/h' },
@@ -136,8 +234,8 @@ describe('site location helpers', () => {
   });
 
   it('reads the speed from the mode of transport', () => {
-    expect(getTransportSpeed(group)).toBe('4,6 km/h');
-    expect(getTransportSpeed({ areas: [{ extra: { kulkumuoto: 'kävely' } }] })).toBeNull();
+    expect(getAreaSpeed(group.areas[0])).toBe('4,6 km/h');
+    expect(getAreaSpeed({ extra: { kulkumuoto: 'kävely' } })).toBeNull();
   });
 });
 
@@ -150,13 +248,13 @@ describe('site locations of groups', () => {
       ...createArea(1, 'Kastun päiväkoti', 'kävely', 10),
       extra: { kulkumuoto: 'kävely', minuutit: 10, site_locations: [location] },
     };
-    const [group] = groupAccessibilityZones([area], getCategory('schoolsWalking'));
+    const [group] = groupAccessibilityZones([area], getCategory('schools'));
     expect(group.siteLocations).toEqual([location]);
   });
 
   it('uses an empty list when the backend has not added site locations', () => {
     const area = createArea(1, 'Kauppatori', 'Kävely 4,6 km/h', 5);
-    const [group] = groupAccessibilityZones([area], getCategory('busStopsWalking'));
+    const [group] = groupAccessibilityZones([area], getCategory('busStops'));
     expect(group.siteLocations).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 /* eslint-disable max-len */
 // Functions to make requests to the API
 import config from '../../../../config';
-import fetchAllPages from '../../../utils/fetchAllPages';
+import fetchAllPages, { fetchAllPagesOrThrow } from '../../../utils/fetchAllPages';
 
 const apiUrl = config.mobilityPlatformAPI;
 const isApiUrl = !apiUrl || apiUrl === 'undefined' ? null : apiUrl;
@@ -72,32 +72,35 @@ const fetchMobilityMapData = async (options, setData, signal) => {
 };
 
 /**
- * Fetch mobile units without geometry, e.g. a list of names with options.only = 'name_fi,extra'.
  * @param {Object} options
  * @param {AbortSignal} signal
  * @returns {Promise<Array>}
  */
-const fetchMobilityDataWithoutGeometry = async (options, signal) => fetchAllPages(
+const fetchMobilityDataWithoutGeometry = async (options, signal) => fetchAllPagesOrThrow(
   `${isApiUrl}/mobility_data/mobile_units?${optionsToParams(options)}`,
   signal,
 );
 
 /**
- * Fetch the geometries of mobile units by id. Units with invalid geometry are left out.
  * @param {Array} ids
  * @param {AbortSignal} signal
  * @returns {Promise<Array>} mobile units with geometry_coords in lat, lon order
  */
 const fetchMobileUnitGeometries = async (ids, signal) => {
   const params = optionsToParams({ latlon: true });
-  const results = await Promise.all(ids.map(async id => {
+  const results = await Promise.allSettled(ids.map(async id => {
     const response = await fetch(`${isApiUrl}/mobility_data/mobile_units/${id}/?${params}`, { signal });
     if (!response.ok) {
       throw new Error(`Fetching mobile unit ${id} failed with status ${response.status}`);
     }
     return response.json();
   }));
-  return filterValidGeometry(results);
+  const failed = results.filter(result => result.status === 'rejected');
+  if (failed.length && failed.length === results.length) {
+    throw failed[0].reason;
+  }
+  failed.forEach(result => console.warn(result.reason.message));
+  return filterValidGeometry(results.filter(result => result.status === 'fulfilled').map(result => result.value));
 };
 
 const fetchCultureRouteNames = async (setData, signal) => {

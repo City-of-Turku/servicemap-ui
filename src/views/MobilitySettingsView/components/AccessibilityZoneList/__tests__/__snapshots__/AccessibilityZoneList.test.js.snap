@@ -15,7 +15,7 @@ exports[`<AccessibilityZoneList /> should work 1`] = `
           for="mui-1"
           id="mui-1-label"
         >
-          Hae nimellä
+          Hae bussipysäkkejä
         </label>
         <div
           class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-sizeSmall css-s05pk2-MuiInputBase-root-MuiOutlinedInput-root"
@@ -35,7 +35,7 @@ exports[`<AccessibilityZoneList /> should work 1`] = `
               class="css-njhac4-MuiNotchedOutlined-root"
             >
               <span>
-                Hae nimellä
+                Hae bussipysäkkejä
               </span>
             </legend>
           </fieldset>
@@ -78,96 +78,6 @@ exports[`<AccessibilityZoneList /> should work 1`] = `
             Kauppatori
           </p>
         </label>
-        <div
-          class="css-1o2se5a"
-        >
-          <p
-            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-            id="busStopsWalking-Kauppatori-legend"
-          >
-            Aikavyöhykkeet
-          </p>
-          <ul
-            aria-labelledby="busStopsWalking-Kauppatori-legend"
-            class="css-hjryq5"
-          >
-            <li
-              class="css-axw7ok"
-            >
-              <svg
-                aria-hidden="true"
-                height="10"
-                viewBox="0 0 40 10"
-                width="40"
-              >
-                <line
-                  stroke="rgba(15, 115, 6, 255)"
-                  stroke-dasharray="12 6 3"
-                  stroke-width="3"
-                  x1="0"
-                  x2="40"
-                  y1="5"
-                  y2="5"
-                />
-              </svg>
-              <span
-                class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-              >
-                5 min
-              </span>
-            </li>
-            <li
-              class="css-axw7ok"
-            >
-              <svg
-                aria-hidden="true"
-                height="10"
-                viewBox="0 0 40 10"
-                width="40"
-              >
-                <line
-                  stroke="rgba(7, 44, 115, 255)"
-                  stroke-dasharray="12 6 3"
-                  stroke-width="3"
-                  x1="0"
-                  x2="40"
-                  y1="5"
-                  y2="5"
-                />
-              </svg>
-              <span
-                class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-              >
-                10 min
-              </span>
-            </li>
-            <li
-              class="css-axw7ok"
-            >
-              <svg
-                aria-hidden="true"
-                height="10"
-                viewBox="0 0 40 10"
-                width="40"
-              >
-                <line
-                  stroke="rgba(163, 79, 0, 255)"
-                  stroke-dasharray="12 6 3"
-                  stroke-width="3"
-                  x1="0"
-                  x2="40"
-                  y1="5"
-                  y2="5"
-                />
-              </svg>
-              <span
-                class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-              >
-                15 min
-              </span>
-            </li>
-          </ul>
-        </div>
       </div>
       <div
         class="css-27tg7a"
@@ -230,6 +140,151 @@ exports[`<AccessibilityZoneList /> should work 1`] = `
       >
         2
       </button>
+    </div>
+    <div
+      class="css-1d5sdeq"
+    >
+      <p
+        class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+      >
+        Aikavyöhykkeet
+      </p>
+      <ul
+        class="css-hjryq5"
+        role="list"
+      >
+        <li
+          class="css-axw7ok"
+        >
+          <svg
+            aria-hidden="true"
+            height="10"
+            viewBox="0 0 40 10"
+            width="40"
+          >
+            <line
+              stroke="rgba(15, 115, 6, 255)"
+              stroke-width="3"
+              x1="0"
+              x2="40"
+              y1="5"
+              y2="5"
+            />
+          </svg>
+          <span
+            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+          >
+            5 min
+          </span>
+        </li>
+        <li
+          class="css-axw7ok"
+        >
+          <svg
+            aria-hidden="true"
+            height="10"
+            viewBox="0 0 40 10"
+            width="40"
+          >
+            <line
+              stroke="rgba(7, 44, 115, 255)"
+              stroke-width="3"
+              x1="0"
+              x2="40"
+              y1="5"
+              y2="5"
+            />
+          </svg>
+          <span
+            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+          >
+            10 min
+          </span>
+        </li>
+        <li
+          class="css-axw7ok"
+        >
+          <svg
+            aria-hidden="true"
+            height="10"
+            viewBox="0 0 40 10"
+            width="40"
+          >
+            <line
+              stroke="rgba(163, 79, 0, 255)"
+              stroke-width="3"
+              x1="0"
+              x2="40"
+              y1="5"
+              y2="5"
+            />
+          </svg>
+          <span
+            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+          >
+            15 min
+          </span>
+        </li>
+      </ul>
+      <p
+        class="MuiTypography-root MuiTypography-body2 css-s82qiw-MuiTypography-root"
+      >
+        Kulkumuoto
+      </p>
+      <ul
+        class="css-hjryq5"
+        role="list"
+      >
+        <li
+          class="css-axw7ok"
+        >
+          <svg
+            aria-hidden="true"
+            height="10"
+            viewBox="0 0 40 10"
+            width="40"
+          >
+            <line
+              stroke="currentColor"
+              stroke-dasharray="12 6 3"
+              stroke-width="3"
+              x1="0"
+              x2="40"
+              y1="5"
+              y2="5"
+            />
+          </svg>
+          <span
+            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+          >
+            Kävely (4,6 km/h)
+          </span>
+        </li>
+        <li
+          class="css-axw7ok"
+        >
+          <svg
+            aria-hidden="true"
+            height="10"
+            viewBox="0 0 40 10"
+            width="40"
+          >
+            <line
+              stroke="currentColor"
+              stroke-width="3"
+              x1="0"
+              x2="40"
+              y1="5"
+              y2="5"
+            />
+          </svg>
+          <span
+            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+          >
+            Pyöräily (15 km/h)
+          </span>
+        </li>
+      </ul>
     </div>
   </div>
 </div>
