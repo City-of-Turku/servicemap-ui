@@ -4,20 +4,20 @@ import { useIntl } from 'react-intl';
 import { useSelector } from 'react-redux';
 import styled from '@emotion/styled';
 import {
-  FormControlLabel, Checkbox, TextField, Typography,
+  Button, FormControlLabel, Checkbox, TextField, Typography,
 } from '@mui/material';
 import { isDataValid } from '../../../../components/MobilityPlatform/utils/utils';
-import { getAccessibilityZoneLineStyle } from '../../../../components/MobilityPlatform/AccessibilityZones/utils/utils';
+import {
+  formatTransport,
+  getAccessibilityZoneLineStyle,
+  getCategoryLegend,
+} from '../../../../components/MobilityPlatform/AccessibilityZones/utils/utils';
 import { useAccessibleMap } from '../../../../redux/selectors/settings';
 import { StyledCheckboxItem } from '../styled/styled';
 import Pagination from '../Pagination';
 
-/**
- * List of sites (bus stops, schools and kindergartens) whose accessibility zones can be shown on the map.
- * There are over a thousand bus stops, so the list can be filtered by name.
- */
 const AccessibilityZoneList = ({
-  openList, itemsPerPage, items, selections, setState,
+  openList, itemsPerPage, items, selections, setState, searchLabelId, loadError, onRetry,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchText, setSearchText] = useState('');
@@ -36,43 +36,91 @@ const AccessibilityZoneList = ({
     setCurrentPage(1);
   };
 
-  const isSelected = id => selections.some(item => item.id === id);
+  const getSelection = id => selections.find(item => item.id === id);
+  const isSelected = id => !!getSelection(id);
 
-  // Legend explains the line of each travel time on the map. On the contrast map the lines are white,
-  // so the legend uses the text color with the same line widths and dash pattern.
-  // Item ids contain the site name, and ids with spaces would not work in aria-labelledby.
-  const getLegendId = item => `${item.id.replace(/\s+/g, '_')}-legend`;
+  const renderLoadError = item => {
+    const isLoaded = item.areas?.every(area => area.geometry_coords);
+    let msgId = null;
+    if (item.geometryError || (isLoaded && !item.areas.length)) {
+      msgId = 'mobilityPlatform.menu.accessibilityZones.loadError';
+    } else if (item.missingAreas) {
+      msgId = 'mobilityPlatform.menu.accessibilityZones.partialLoadError';
+    }
+    if (!msgId) {
+      return null;
+    }
+    return (
+      <StyledLoadError role="status">
+        <Typography component="p" variant="body2">
+          {intl.formatMessage({ id: msgId })}
+        </Typography>
+      </StyledLoadError>
+    );
+  };
 
-  const renderLegend = item => (
-    <StyledLegend>
-      <Typography component="p" variant="body2" id={getLegendId(item)}>
-        {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.legend' })}
-      </Typography>
-      <StyledLegendList aria-labelledby={getLegendId(item)}>
-        {item.minutes.map((minutes, ringIndex) => {
-          const { color, weight, dashArray } = getAccessibilityZoneLineStyle(ringIndex, item.transport, useContrast);
-          return (
-            <StyledLegendItem key={minutes}>
-              <svg aria-hidden="true" width="40" height="10" viewBox="0 0 40 10">
-                <line
-                  x1="0"
-                  y1="5"
-                  x2="40"
-                  y2="5"
-                  stroke={useContrast ? 'currentColor' : color}
-                  strokeWidth={weight}
-                  strokeDasharray={dashArray ?? undefined}
-                />
-              </svg>
+
+  const renderLegendLine = ({
+    color, weight, dashArray, swatch = false,
+  }) => (
+    <svg aria-hidden="true" width="40" height="10" viewBox="0 0 40 10">
+      {swatch ? <rect width="40" height="10" rx="2" fill="rgb(0, 0, 0)" /> : null}
+      <line
+        x1="0"
+        y1="5"
+        x2="40"
+        y2="5"
+        stroke={color}
+        strokeWidth={weight}
+        strokeDasharray={dashArray ?? undefined}
+      />
+    </svg>
+  );
+
+
+  const renderLegend = () => {
+    const legend = getCategoryLegend(items);
+    return (
+      <StyledLegend>
+        <Typography component="p" variant="body2">
+          {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.legend' })}
+        </Typography>
+        <StyledLegendList role="list">
+          {legend.minutes.map((minutes, ringIndex) => {
+            const { color, weight } = getAccessibilityZoneLineStyle(ringIndex, 'cycling', useContrast);
+            return (
+              <StyledLegendItem key={minutes}>
+                {renderLegendLine({ color, weight, swatch: useContrast })}
+                <Typography component="span" variant="body2">
+                  {intl.formatMessage(
+                    { id: 'mobilityPlatform.menu.accessibilityZones.minutes' },
+                    { value: minutes },
+                  )}
+                </Typography>
+              </StyledLegendItem>
+            );
+          })}
+        </StyledLegendList>
+        <StyledLegendTitle component="p" variant="body2">
+          {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.transport' })}
+        </StyledLegendTitle>
+        <StyledLegendList role="list">
+          {legend.modes.map(mode => (
+            <StyledLegendItem key={mode.transport}>
+              {renderLegendLine({
+                color: 'currentColor',
+                weight: 3,
+                dashArray: getAccessibilityZoneLineStyle(0, mode.transport, useContrast).dashArray,
+              })}
               <Typography component="span" variant="body2">
-                {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.minutes' }, { value: minutes })}
+                {formatTransport(intl, mode.transport, mode.speed)}
               </Typography>
             </StyledLegendItem>
-          );
-        })}
-      </StyledLegendList>
-    </StyledLegend>
-  );
+          ))}
+        </StyledLegendList>
+      </StyledLegend>
+    );
+  };
 
   const renderList = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -95,10 +143,23 @@ const AccessibilityZoneList = ({
             </Typography>
           )}
         />
-        {isSelected(item.id) ? renderLegend(item) : null}
+        {isSelected(item.id) ? renderLoadError(getSelection(item.id)) : null}
       </StyledCheckboxItem>
     ));
   };
+
+  if (openList && loadError) {
+    return (
+      <StyledListError role="status">
+        <Typography component="p" variant="body2">
+          {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.listLoadError' })}
+        </Typography>
+        <Button variant="outlined" size="small" onClick={onRetry}>
+          {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.retry' })}
+        </Button>
+      </StyledListError>
+    );
+  }
 
   if (!isListValid) {
     return null;
@@ -111,7 +172,7 @@ const AccessibilityZoneList = ({
           fullWidth
           size="small"
           type="search"
-          label={intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.search' })}
+          label={intl.formatMessage({ id: searchLabelId })}
           value={searchText}
           onChange={handleSearchChange}
         />
@@ -133,6 +194,7 @@ const AccessibilityZoneList = ({
           </Typography>
         </StyledNoResults>
       )}
+      {renderLegend()}
     </div>
   );
 };
@@ -146,10 +208,30 @@ const StyledNoResults = styled.div(({ theme }) => ({
   padding: theme.spacing(0, 2, 1.5, 2),
 }));
 
-const StyledLegend = styled.div(({ theme }) => ({
+const StyledListError = styled.div(({ theme }) => ({
+  textAlign: 'left',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1, 2, 1.5, 2),
+}));
+
+const StyledLoadError = styled.div(({ theme }) => ({
   textAlign: 'left',
   paddingBottom: theme.spacing(1.5),
   marginLeft: theme.spacing(4),
+}));
+
+// Same frame as the info texts of the menu (InfoTextBox).
+const StyledLegend = styled.div({
+  textAlign: 'left',
+  borderTop: '1px solid rgb(193, 193, 193)',
+  padding: '1rem',
+});
+
+const StyledLegendTitle = styled(Typography)(({ theme }) => ({
+  paddingTop: theme.spacing(1),
 }));
 
 const StyledLegendList = styled.ul(({ theme }) => ({
@@ -169,14 +251,21 @@ AccessibilityZoneList.propTypes = {
   items: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
     name: PropTypes.string,
-    transport: PropTypes.string,
-    minutes: PropTypes.arrayOf(PropTypes.number),
+    modes: PropTypes.arrayOf(PropTypes.shape({
+      transport: PropTypes.string,
+      minutes: PropTypes.arrayOf(PropTypes.number),
+      speed: PropTypes.string,
+    })),
+    legendMinutes: PropTypes.arrayOf(PropTypes.number),
   })),
   itemsPerPage: PropTypes.number,
   selections: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
   })),
   setState: PropTypes.func.isRequired,
+  searchLabelId: PropTypes.string.isRequired,
+  loadError: PropTypes.bool,
+  onRetry: PropTypes.func,
 };
 
 AccessibilityZoneList.defaultProps = {
@@ -184,6 +273,8 @@ AccessibilityZoneList.defaultProps = {
   items: [],
   itemsPerPage: 10,
   selections: [],
+  loadError: false,
+  onRetry: () => {},
 };
 
 export default AccessibilityZoneList;

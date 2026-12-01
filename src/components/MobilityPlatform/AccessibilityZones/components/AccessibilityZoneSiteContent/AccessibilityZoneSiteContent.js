@@ -3,16 +3,10 @@ import PropTypes from 'prop-types';
 import { Typography } from '@mui/material';
 import { useIntl } from 'react-intl';
 import { StyledContainer, StyledHeaderContainer, StyledTextContainer } from '../../../styled/styled';
-import { getTransportSpeed } from '../../utils/utils';
+import { formatTransport } from '../../utils/utils';
 
 const AccessibilityZoneSiteContent = ({ marker }) => {
   const intl = useIntl();
-
-  const getTransportText = group => {
-    const transport = intl.formatMessage({ id: `mobilityPlatform.content.accessibilityZones.${group.transport}` });
-    const speed = getTransportSpeed(group);
-    return speed ? `${transport} (${speed})` : transport;
-  };
 
   return (
     <StyledContainer>
@@ -26,16 +20,16 @@ const AccessibilityZoneSiteContent = ({ marker }) => {
           {intl.formatMessage({ id: 'mobilityPlatform.content.accessibilityZones.title' })}
         </Typography>
       </StyledTextContainer>
-      {marker.groups.map(group => (
-        <StyledTextContainer key={group.id}>
+      {marker.groups.flatMap(group => group.modes.map(mode => (
+        <StyledTextContainer key={`${group.id}-${mode.transport}`}>
           <Typography variant="body2" component="p">
             {intl.formatMessage(
               { id: 'mobilityPlatform.content.accessibilityZones.travelTimes' },
-              { transport: getTransportText(group), value: group.minutes.join(', ') },
+              { transport: formatTransport(intl, mode.transport, mode.speed), value: mode.minutes.join(', ') },
             )}
           </Typography>
         </StyledTextContainer>
-      ))}
+      )))}
       {marker.approximate ? (
         <StyledTextContainer>
           <Typography variant="body2" component="p">
@@ -54,8 +48,13 @@ AccessibilityZoneSiteContent.propTypes = {
     groups: PropTypes.arrayOf(
       PropTypes.shape({
         id: PropTypes.string,
-        transport: PropTypes.string,
-        minutes: PropTypes.arrayOf(PropTypes.number),
+        modes: PropTypes.arrayOf(
+          PropTypes.shape({
+            transport: PropTypes.string,
+            minutes: PropTypes.arrayOf(PropTypes.number),
+            speed: PropTypes.string,
+          }),
+        ),
       }),
     ),
   }).isRequired,

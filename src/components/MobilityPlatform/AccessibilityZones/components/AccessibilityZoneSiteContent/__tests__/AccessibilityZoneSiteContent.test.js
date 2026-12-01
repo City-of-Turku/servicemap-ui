@@ -8,16 +8,11 @@ const renderWithProviders = getRenderWithProviders({
 
 const groups = [
   {
-    id: 'schoolsWalking-Moikoisten päiväkoti',
-    transport: 'walking',
-    minutes: [5, 10, 15],
-    areas: [{ extra: { kulkumuoto: 'kävely, 4 km/h' } }],
-  },
-  {
-    id: 'schoolsCycling-Moikoisten päiväkoti',
-    transport: 'cycling',
-    minutes: [5, 10],
-    areas: [{ extra: { kulkumuoto: 'pyöräily, 10 km/h' } }],
+    id: 'schools-Moikoisten päiväkoti',
+    modes: [
+      { transport: 'walking', minutes: [5, 10, 15], speed: '4 km/h' },
+      { transport: 'cycling', minutes: [5, 10], speed: '10 km/h' },
+    ],
   },
 ];
 

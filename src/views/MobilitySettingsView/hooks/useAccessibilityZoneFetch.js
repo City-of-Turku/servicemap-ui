@@ -14,23 +14,19 @@ import {
 const listFields = 'name_fi,extra';
 const listPageSize = 1000;
 
-const typeNames = [...new Set(accessibilityZoneCategories.map(category => category.typeName))];
+const typeNames = [...new Set(accessibilityZoneCategories.flatMap(category => category.typeNames))];
 
-/**
- * Fetch the accessibility zones of the open lists without geometry and group them by site for each category.
- * Each content type is fetched once, when the first list using it is opened.
- * @param {Object} openLists keys are category keys and values tell if the list of the category is open
- * @returns {Object} accessibilityZoneGroups, keys are category keys and values are arrays of groups
- */
 const useAccessibilityZoneFetch = openLists => {
   const [dataByTypeName, setDataByTypeName] = useState({});
+  const [failedTypeNames, setFailedTypeNames] = useState([]);
+  const [retryCount, setRetryCount] = useState(0);
   const requestedTypeNamesRef = useRef(new Set());
   const controllerRef = useRef(new AbortController());
 
   useEffect(() => () => controllerRef.current.abort(), []);
 
   const openTypeNames = typeNames.filter(typeName => accessibilityZoneCategories.some(
-    category => category.typeName === typeName && openLists[category.key],
+    category => category.typeNames.includes(typeName) && openLists[category.key],
   ));
 
   useEffect(() => {
@@ -38,6 +34,7 @@ const useAccessibilityZoneFetch = openLists => {
       .filter(typeName => !requestedTypeNamesRef.current.has(typeName))
       .forEach(async typeName => {
         requestedTypeNamesRef.current.add(typeName);
+        setFailedTypeNames(prevState => prevState.filter(failed => failed !== typeName));
         try {
           const data = await fetchMobilityDataWithoutGeometry(
             { type_name: typeName, only: listFields, page_size: listPageSize },
@@ -45,20 +42,34 @@ const useAccessibilityZoneFetch = openLists => {
           );
           setDataByTypeName(prevState => ({ ...prevState, [typeName]: data }));
         } catch (err) {
-          // Fetched again when the list is opened the next time.
+          if (err.name === 'AbortError') {
+            return;
+          }
           requestedTypeNamesRef.current.delete(typeName);
+          setFailedTypeNames(prevState => [...new Set([...prevState, typeName])]);
           console.warn(err.message);
         }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openTypeNames.join(',')]);
+  }, [openTypeNames.join(','), retryCount]);
+
+
+  const accessibilityZoneErrors = accessibilityZoneCategories.reduce((acc, category) => {
+    acc[category.key] = category.typeNames.some(typeName => failedTypeNames.includes(typeName));
+    return acc;
+  }, {});
+
+  const retryAccessibilityZoneFetch = () => setRetryCount(count => count + 1);
 
   const accessibilityZoneGroups = useMemo(() => accessibilityZoneCategories.reduce((acc, category) => {
-    acc[category.key] = groupAccessibilityZones(dataByTypeName[category.typeName], category);
+    const isLoaded = category.typeNames.every(typeName => dataByTypeName[typeName]);
+    acc[category.key] = isLoaded
+      ? groupAccessibilityZones(category.typeNames.flatMap(typeName => dataByTypeName[typeName]), category)
+      : [];
     return acc;
   }, {}), [dataByTypeName]);
 
-  return { accessibilityZoneGroups };
+  return { accessibilityZoneGroups, accessibilityZoneErrors, retryAccessibilityZoneFetch };
 };
 
 export default useAccessibilityZoneFetch;

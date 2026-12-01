@@ -1,13 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useMobilityPlatformContext } from '../../../../context/MobilityPlatformContext';
 import { fetchMobileUnitGeometries } from '../../mobilityPlatformRequests/mobilityPlatformRequests';
-import { hasGeometry } from '../utils/utils';
+import { getTransportModes, isGeometryLoaded } from '../utils/utils';
 
-/**
- * Fetch the geometries of the areas of the selected accessibility zone groups. The lists are fetched
- * without geometry, as there are thousands of bus stop areas. The fetched geometries are stored in the
- * selections, so that they are fetched only once per selection. Areas with invalid geometry are left out.
- */
 const useAccessibilityZoneGeometries = () => {
   const { accessibilityZoneSelections, setAccessibilityZoneSelections } = useMobilityPlatformContext();
   const pendingIdsRef = useRef(new Set());
@@ -17,7 +12,7 @@ const useAccessibilityZoneGeometries = () => {
 
   useEffect(() => {
     accessibilityZoneSelections
-      .filter(group => !hasGeometry(group) && !pendingIdsRef.current.has(group.id))
+      .filter(group => !isGeometryLoaded(group) && !pendingIdsRef.current.has(group.id))
       .forEach(async group => {
         pendingIdsRef.current.add(group.id);
         try {
@@ -26,16 +21,26 @@ const useAccessibilityZoneGeometries = () => {
             controllerRef.current.signal,
           );
           const coordsById = Object.fromEntries(units.map(unit => [unit.id, unit.geometry_coords]));
-          setAccessibilityZoneSelections(prevState => prevState.map(item => (item.id === group.id
-            ? {
-              ...item,
-              areas: item.areas
-                .filter(area => coordsById[area.id])
-                .map(area => ({ ...area, geometry_coords: coordsById[area.id] })),
+          setAccessibilityZoneSelections(prevState => prevState.map(item => {
+            if (item.id !== group.id) {
+              return item;
             }
-            : item)));
+            const areas = item.areas
+              .filter(area => coordsById[area.id])
+              .map(area => ({ ...area, geometry_coords: coordsById[area.id] }));
+            // Some areas could not be loaded or had no valid geometry, the list tells about it.
+            const missingAreas = areas.length < item.areas.length;
+            return {
+              ...item, areas, modes: getTransportModes(areas), missingAreas,
+            };
+          }));
         } catch (err) {
           console.warn(err.message);
+          if (err.name !== 'AbortError') {
+            setAccessibilityZoneSelections(prevState => prevState.map(item => (item.id === group.id
+              ? { ...item, geometryError: true }
+              : item)));
+          }
         } finally {
           pendingIdsRef.current.delete(group.id);
         }
