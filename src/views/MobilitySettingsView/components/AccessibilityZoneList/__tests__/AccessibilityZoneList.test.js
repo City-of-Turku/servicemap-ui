@@ -113,11 +113,12 @@ describe('<AccessibilityZoneList />', () => {
 
   it('tells when some of the zones of the selected item could not be loaded', () => {
     const selection = { ...items[0], areas: [{ id: '1', geometry_coords: [] }], missingAreas: true };
-    const { container } = renderWithProviders(
+    const { container, queryByRole } = renderWithProviders(
       <AccessibilityZoneList {...mockProps} selections={[selection]} />,
     );
     expect(container.querySelector('[role="status"]').textContent)
       .toBe('Osaa saavutettavuusalueista ei voitu ladata.');
+    expect(queryByRole('button', { name: 'Yritä uudelleen' })).toBeNull();
   });
 
   it('tells when the list could not be loaded and fetches it again on retry', () => {
@@ -130,12 +131,15 @@ describe('<AccessibilityZoneList />', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('tells when the zones of the selected item could not be loaded', () => {
+  it('tells when the zones of the selected item could not be loaded and fetches them again on retry', () => {
+    const onRetryGeometry = jest.fn();
     const selection = { ...items[0], areas: [{ id: '1' }], geometryError: true };
-    const { container } = renderWithProviders(
-      <AccessibilityZoneList {...mockProps} selections={[selection]} />,
+    const { container, getByRole } = renderWithProviders(
+      <AccessibilityZoneList {...mockProps} selections={[selection]} onRetryGeometry={onRetryGeometry} />,
     );
-    expect(container.querySelector('[role="status"]').textContent).toBe('Saavutettavuusalueita ei voitu ladata.');
+    expect(container.querySelector('[role="status"] p').textContent).toBe('Saavutettavuusalueita ei voitu ladata.');
+    fireEvent.click(getByRole('button', { name: 'Yritä uudelleen' }));
+    expect(onRetryGeometry).toHaveBeenCalledWith(selection.id);
 
     const loaded = { ...items[0], areas: [{ id: '1', geometry_coords: [] }] };
     const { container: loadedContainer } = renderWithProviders(

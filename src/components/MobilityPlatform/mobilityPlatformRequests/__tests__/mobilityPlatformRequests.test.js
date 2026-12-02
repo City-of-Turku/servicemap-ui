@@ -169,4 +169,15 @@ describe('accessibility zone requests', () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false, status: 404 }));
     await expect(fetchMobileUnitGeometries(['a', 'b'])).rejects.toThrow('404');
   });
+
+  it('rejects when a geometry request is aborted, instead of returning a partial result', async () => {
+    const unit = { id: 'a', geometry_coords: [[[60.1, 22.1], [60.2, 22.2], [60.3, 22.3]]] };
+    const abortError = new Error('The operation was aborted.');
+    abortError.name = 'AbortError';
+    global.fetch = jest.fn(url => (url.includes('/a/')
+      ? Promise.resolve({ ok: true, json: () => Promise.resolve(unit) })
+      : Promise.reject(abortError)));
+
+    await expect(fetchMobileUnitGeometries(['a', 'b'])).rejects.toBe(abortError);
+  });
 });

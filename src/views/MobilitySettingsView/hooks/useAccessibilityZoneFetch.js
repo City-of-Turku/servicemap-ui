@@ -53,7 +53,6 @@ const useAccessibilityZoneFetch = openLists => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openTypeNames.join(','), retryCount]);
 
-
   const accessibilityZoneErrors = accessibilityZoneCategories.reduce((acc, category) => {
     acc[category.key] = category.typeNames.some(typeName => failedTypeNames.includes(typeName));
     return acc;
