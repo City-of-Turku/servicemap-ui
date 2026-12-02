@@ -414,9 +414,7 @@ const SportsFacilitiesMaintenance = () => {
     const title = getTranslatedUnitName(unit, intl.locale)
       || intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.title' });
     const parsed = parseSkiUnitDescription(unit.description);
-    const note = maintenance.maintained_at
-      ? displayableConditionNote(parsed.condition_note)
-      : null;
+    const note = displayableConditionNote(parsed.condition_note);
 
     return (
       <SportsFacilityPopupFrame title={title}>
