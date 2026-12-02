@@ -31,8 +31,8 @@ export function hasPopupDisplayValue(value) {
 /** Human-readable note; hides API junk like the literal string "null". */
 export function displayableConditionNote(value) {
   if (!hasPopupDisplayValue(value)) return null;
-  const t = String(value).trim();
-  if (/^null$/i.test(t)) return null;
+  const t = String(value).replace(/<attention>[\s\S]*?<\/attention>/gi, '').trim();
+  if (!t || /^null$/i.test(t)) return null;
   return t;
 }
 
