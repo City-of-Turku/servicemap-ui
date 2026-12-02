@@ -20,16 +20,30 @@ const AccessibilityZoneSiteContent = ({ marker }) => {
           {intl.formatMessage({ id: 'mobilityPlatform.content.accessibilityZones.title' })}
         </Typography>
       </StyledTextContainer>
-      {marker.groups.flatMap(group => group.modes.map(mode => (
-        <StyledTextContainer key={`${group.id}-${mode.transport}`}>
-          <Typography variant="body2" component="p">
-            {intl.formatMessage(
-              { id: 'mobilityPlatform.content.accessibilityZones.travelTimes' },
-              { transport: formatTransport(intl, mode.transport, mode.speed), value: mode.minutes.join(', ') },
-            )}
-          </Typography>
-        </StyledTextContainer>
-      )))}
+      {marker.groups.map(group => (
+        <React.Fragment key={group.id}>
+          {marker.groups.length > 1 ? (
+            <StyledTextContainer>
+              <Typography variant="subtitle2" component="p">
+                {group.name}
+              </Typography>
+            </StyledTextContainer>
+          ) : null}
+          {group.modes.map(mode => (
+            <StyledTextContainer key={mode.transport}>
+              <Typography variant="body2" component="p">
+                {intl.formatMessage(
+                  { id: 'mobilityPlatform.content.accessibilityZones.travelTimes' },
+                  {
+                    transport: formatTransport(intl, mode.transport, mode.speed),
+                    value: mode.minutes.join(', '),
+                  },
+                )}
+              </Typography>
+            </StyledTextContainer>
+          ))}
+        </React.Fragment>
+      ))}
       {marker.approximate ? (
         <StyledTextContainer>
           <Typography variant="body2" component="p">
@@ -48,6 +62,7 @@ AccessibilityZoneSiteContent.propTypes = {
     groups: PropTypes.arrayOf(
       PropTypes.shape({
         id: PropTypes.string,
+        name: PropTypes.string,
         modes: PropTypes.arrayOf(
           PropTypes.shape({
             transport: PropTypes.string,

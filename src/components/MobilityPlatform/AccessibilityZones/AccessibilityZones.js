@@ -99,11 +99,6 @@ const AccessibilityZones = () => {
     </Pane>
   );
 
-  // Site locations come with the list, so the markers do not wait for the geometries.
-  if (!loadedGroups.length) {
-    return <AccessibilityZoneSiteMarkers />;
-  }
-
   // Travel time labels tell the rings apart without colors. Hidden from screen readers, the popups have the times.
   const getLabelIcon = (group, item) => {
     const { color } = getAreaLineStyle(group, item, useContrast);

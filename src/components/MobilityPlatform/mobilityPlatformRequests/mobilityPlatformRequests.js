@@ -96,6 +96,10 @@ const fetchMobileUnitGeometries = async (ids, signal) => {
     return response.json();
   }));
   const failed = results.filter(result => result.status === 'rejected');
+  const aborted = failed.find(result => result.reason?.name === 'AbortError');
+  if (aborted) {
+    throw aborted.reason;
+  }
   if (failed.length && failed.length === results.length) {
     throw failed[0].reason;
   }

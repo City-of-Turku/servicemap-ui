@@ -1095,6 +1095,11 @@ const MobilitySettingsView = ({ navigator }) => {
       : [...prevState, group]));
   };
 
+
+  const retryAccessibilityZoneGeometry = id => {
+    setAccessibilityZoneSelections(prevState => prevState.map(item => (item.id === id ? { ...item, geometryError: false } : item)));
+  };
+
   /**
    * Update an array of objects containing selected marked trails.
    * @param {obj}
@@ -2084,6 +2089,7 @@ const MobilitySettingsView = ({ navigator }) => {
             searchLabelId={category.searchMsgId}
             loadError={accessibilityZoneErrors[category.key]}
             onRetry={retryAccessibilityZoneFetch}
+            onRetryGeometry={retryAccessibilityZoneGeometry}
           />
         </React.Fragment>
       );

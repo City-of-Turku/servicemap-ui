@@ -16,8 +16,17 @@ import { useAccessibleMap } from '../../../../redux/selectors/settings';
 import { StyledCheckboxItem } from '../styled/styled';
 import Pagination from '../Pagination';
 
+const staticLabelStyles = {
+  position: 'static',
+  transform: 'none',
+  maxWidth: 'none',
+  textAlign: 'left',
+  whiteSpace: 'normal',
+  marginBottom: 1,
+};
+
 const AccessibilityZoneList = ({
-  openList, itemsPerPage, items, selections, setState, searchLabelId, loadError, onRetry,
+  openList, itemsPerPage, items, selections, setState, searchLabelId, loadError, onRetry, onRetryGeometry,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchText, setSearchText] = useState('');
@@ -55,10 +64,14 @@ const AccessibilityZoneList = ({
         <Typography component="p" variant="body2">
           {intl.formatMessage({ id: msgId })}
         </Typography>
+        {item.geometryError ? (
+          <Button variant="outlined" size="small" onClick={() => onRetryGeometry(item.id)}>
+            {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.retry' })}
+          </Button>
+        ) : null}
       </StyledLoadError>
     );
   };
-
 
   const renderLegendLine = ({
     color, weight, dashArray, swatch = false,
@@ -76,7 +89,6 @@ const AccessibilityZoneList = ({
       />
     </svg>
   );
-
 
   const renderLegend = () => {
     const legend = getCategoryLegend(items);
@@ -173,6 +185,8 @@ const AccessibilityZoneList = ({
           size="small"
           type="search"
           label={intl.formatMessage({ id: searchLabelId })}
+          InputLabelProps={{ shrink: true, sx: staticLabelStyles }}
+          InputProps={{ notched: false }}
           value={searchText}
           onChange={handleSearchChange}
         />
@@ -219,6 +233,10 @@ const StyledListError = styled.div(({ theme }) => ({
 
 const StyledLoadError = styled.div(({ theme }) => ({
   textAlign: 'left',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: theme.spacing(1),
   paddingBottom: theme.spacing(1.5),
   marginLeft: theme.spacing(4),
 }));
@@ -266,6 +284,7 @@ AccessibilityZoneList.propTypes = {
   searchLabelId: PropTypes.string.isRequired,
   loadError: PropTypes.bool,
   onRetry: PropTypes.func,
+  onRetryGeometry: PropTypes.func,
 };
 
 AccessibilityZoneList.defaultProps = {
@@ -275,6 +294,7 @@ AccessibilityZoneList.defaultProps = {
   selections: [],
   loadError: false,
   onRetry: () => {},
+  onRetryGeometry: () => {},
 };
 
 export default AccessibilityZoneList;

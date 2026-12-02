@@ -97,6 +97,20 @@ describe('<AccessibilityZones />', () => {
     expect(container.querySelector('[data-polygon]')).toBeNull();
   });
 
+  it('keeps the same site markers when the areas have been loaded', () => {
+    const notLoaded = { ...group, areas: group.areas.map(item => ({ ...item, geometry_coords: undefined })) };
+    useMobilityPlatformContext.mockReturnValue({ accessibilityZoneSelections: [notLoaded] });
+    const { container, rerender } = renderZones('servicemap');
+    const markers = container.querySelector('[data-site-markers]');
+
+    useMobilityPlatformContext.mockReturnValue({ accessibilityZoneSelections: [group] });
+    rerender(<AccessibilityZones />);
+
+    expect(container.querySelectorAll('[data-polygon]')).toHaveLength(2);
+    // Not mounted again, which would close an open popup and lose the focus.
+    expect(container.querySelector('[data-site-markers]')).toBe(markers);
+  });
+
   it('has no casings, a color fill and labels on white on the normal map', () => {
     const { container } = renderZones('servicemap');
 
