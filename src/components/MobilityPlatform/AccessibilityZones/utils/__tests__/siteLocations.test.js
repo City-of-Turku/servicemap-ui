@@ -67,6 +67,20 @@ describe('getSiteMarkers', () => {
     expect(markers.filter(marker => marker.isBusStop)).toHaveLength(2);
   });
 
+  it('adds a site only once to a marker, if its locations round to the same marker', () => {
+    const sameLocation = {
+      ...busGroup,
+      siteLocations: [
+        busGroup.siteLocations[0],
+        { ...busGroup.siteLocations[0], stop_codes: ['103'], lat: 60.450001 },
+      ],
+    };
+    const markers = getSiteMarkers([sameLocation]);
+
+    expect(markers).toHaveLength(1);
+    expect(markers[0].groups.map(group => group.id)).toEqual([busGroup.id]);
+  });
+
   it('uses the name of the site, if the location has only a part of it', () => {
     const intersection = {
       ...busGroup,

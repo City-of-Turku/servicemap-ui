@@ -30,6 +30,7 @@ const AccessibilityZoneSiteMarkers = ({ classes }) => {
       name={marker.name}
       icon={marker.isBusStop ? busStopIcon : unitIcon}
       position={[marker.lat, marker.lon]}
+      customUnitData={marker.isBusStop ? undefined : { name: { fi: marker.name } }}
     >
       <StyledPopupWrapper>
         <Popup>
