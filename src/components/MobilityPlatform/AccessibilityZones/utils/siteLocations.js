@@ -53,7 +53,10 @@ const getSiteMarkers = selections => {
           groups: [],
         };
       }
-      markers[key].groups.push(group);
+      // Locations of the same site can round to the same marker.
+      if (!markers[key].groups.some(markerGroup => markerGroup.id === group.id)) {
+        markers[key].groups.push(group);
+      }
     });
   });
   return Object.values(markers);
