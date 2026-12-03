@@ -185,6 +185,7 @@ const DefaultLayout = (props) => {
               <section
                 aria-label={intl.formatMessage({ id: 'map' })}
                 aria-hidden={!!settingsToggled}
+                inert={settingsToggled ? '' : undefined}
                 style={styles.map}
               >
                 <MapView
