@@ -1045,6 +1045,7 @@ const translations = {
   'mobilityPlatform.popup.skiTrail.lights': 'Lighting hours',
   'mobilityPlatform.popup.conditioned': 'Maintained',
   'mobilityPlatform.popup.conditioned.yes': 'Yes',
+  'mobilityPlatform.popup.conditioned.fairly': 'Yes, fairly usable',
   'mobilityPlatform.popup.conditioned.no': 'No',
   'mobilityPlatform.popup.conditionNote': 'Maintenance note (Finnish Only)',
   'mobilityPlatform.popup.iceTrack.description': 'Description (Finnish only)',
