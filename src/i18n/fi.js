@@ -1040,6 +1040,7 @@ const translations = {
   'mobilityPlatform.popup.skiTrail.lights': 'Valot',
   'mobilityPlatform.popup.conditioned': 'Kunnostettu',
   'mobilityPlatform.popup.conditioned.yes': 'Kyllä',
+  'mobilityPlatform.popup.conditioned.fairly': 'Kyllä, kohtalainen',
   'mobilityPlatform.popup.conditioned.no': 'Ei',
   'mobilityPlatform.popup.conditionNote': 'Kunnostusmerkintä',
   'mobilityPlatform.popup.iceTrack.description': 'Kuvaus',

@@ -1049,6 +1049,7 @@ const translations = {
   'mobilityPlatform.popup.skiTrail.lights': 'Belysning',
   'mobilityPlatform.popup.conditioned': 'Underhållen',
   'mobilityPlatform.popup.conditioned.yes': 'Ja',
+  'mobilityPlatform.popup.conditioned.fairly': 'Ja, någorlunda användbar',
   'mobilityPlatform.popup.conditioned.no': 'Nej',
   'mobilityPlatform.popup.conditionNote': 'Underhållsanmärkning (endast på finska)',
   'mobilityPlatform.popup.iceTrack.description': 'Beskrivning (endast på finska)',
