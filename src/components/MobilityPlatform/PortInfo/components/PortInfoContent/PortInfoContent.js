@@ -14,7 +14,7 @@ const PortInfoContent = ({ portItem, portCalls }) => {
 
   const renderText = msgId => (
     <StyledTextContainer>
-      <Typography variant="subtitle1" component="h5">
+      <Typography variant="subtitle1" component="h4">
         {intl.formatMessage({ id: msgId })}
       </Typography>
     </StyledTextContainer>
@@ -57,7 +57,7 @@ const PortInfoContent = ({ portItem, portCalls }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {portItem?.properties?.portAreaName}
         </Typography>
       </StyledHeaderContainer>

@@ -47,7 +47,7 @@ const AirportFlightsContent = ({ arrivals, departees }) => {
 
   const renderText = (translationId, isTitle) => (
     <StyledTextContainer>
-      <Typography variant={isTitle ? 'subtitle1' : 'body2'} component="p">
+      <Typography variant={isTitle ? 'subtitle1' : 'body2'} component={isTitle ? 'h4' : 'p'}>
         {intl.formatMessage({ id: translationId })}
       </Typography>
     </StyledTextContainer>
@@ -64,7 +64,7 @@ const AirportFlightsContent = ({ arrivals, departees }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {intl.formatMessage({ id: 'mobilityPlatform.content.airport.title' })}
         </Typography>
       </StyledHeaderContainer>
