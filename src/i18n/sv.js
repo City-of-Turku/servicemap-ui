@@ -430,6 +430,7 @@ const translations = {
   'map': 'Karta',
   'map.open': 'Öppna Karta',
   'map.close': 'Stäng Karta',
+  'map.heading': 'Kartvy',
   'map.ariaLabel': 'Kartvy. Kartans uppgifter kan i nuläget granskas endast visuellt.',
   'map.screenReaderInfo.embed': 'Öppna Servicekartan för att bläddra igenom tjänsterna på kartan som en lista.',
   'map.attribution.osm': 'Baskarta &copy; Åbo stad, användningstillstånd CC BY 4.0 | &copy; <a href="http://osm.org/copyright">Upphovsmännen bakom OpenStreetMaps</a>',

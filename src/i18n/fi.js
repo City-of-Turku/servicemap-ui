@@ -429,6 +429,7 @@ const translations = {
   'map': 'Kartta',
   'map.open': 'Avaa Kartta',
   'map.close': 'Sulje Kartta',
+  'map.heading': 'Karttanäkymä',
   'map.ariaLabel': 'Karttanäkymä. Kartan tietoja voi tarkastella tällä hetkellä vain näönvaraisesti.',
   'map.screenReaderInfo.embed': 'Voit selata kartalla näkyviä palveluita listana avaamalla Palvelukartan.',
   'map.attribution.osm': 'Pohjakartta &copy; Turun kaupunki, käyttölupa CC BY 4.0 | &copy; <a href="http://osm.org/copyright">OpenStreetMapin tekijät</a>',

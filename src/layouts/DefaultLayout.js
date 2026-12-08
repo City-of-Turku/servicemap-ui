@@ -188,6 +188,9 @@ const DefaultLayout = (props) => {
                 inert={settingsToggled ? '' : undefined}
                 style={styles.map}
               >
+                <h2 className="sr-only">
+                  <FormattedMessage id="map.heading" />
+                </h2>
                 <MapView
                   sidebarHidden={sidebarHidden}
                   toggleSidebar={toggleSidebar}

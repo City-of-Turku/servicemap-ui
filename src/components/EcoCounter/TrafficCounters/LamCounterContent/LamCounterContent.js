@@ -438,7 +438,7 @@ const LamCounterContent = ({ station }) => {
   return (
     <>
       <StyledContentHeader isNarrow={isNarrow}>
-        <StyledHeaderSubtitle component="h4">
+        <StyledHeaderSubtitle component="h3">
           {displayedStationName}
         </StyledHeaderSubtitle>
         <StyledDateContainer>

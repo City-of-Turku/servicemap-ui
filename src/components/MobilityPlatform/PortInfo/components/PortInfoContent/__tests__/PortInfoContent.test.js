@@ -32,11 +32,11 @@ describe('<PortInfoContent />', () => {
   it('does show text', () => {
     const { container } = renderWithProviders(<PortInfoContent {...mockProps} />);
     const p = container.querySelectorAll('p');
-    const h4 = container.querySelector('h4');
-    const h5 = container.querySelectorAll('h5');
-    expect(h4.textContent).toContain(mockProps.portItem.properties.portAreaName);
-    expect(h5[0].textContent).toContain(finnishTranslations['mobilityPlatform.content.portInfo.arrivals']);
-    expect(h5[1].textContent).toContain(finnishTranslations['mobilityPlatform.content.portInfo.departing']);
+    const h3 = container.querySelector('h3');
+    const h4 = container.querySelectorAll('h4');
+    expect(h3.textContent).toContain(mockProps.portItem.properties.portAreaName);
+    expect(h4[0].textContent).toContain(finnishTranslations['mobilityPlatform.content.portInfo.arrivals']);
+    expect(h4[1].textContent).toContain(finnishTranslations['mobilityPlatform.content.portInfo.departing']);
     expect(p[0].textContent).toContain(mockProps.portCalls[0].vesselName);
     expect(p[1]).toBeInTheDocument();
     expect(p[3]).toBeInTheDocument();

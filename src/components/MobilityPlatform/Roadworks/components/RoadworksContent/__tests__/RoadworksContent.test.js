@@ -46,11 +46,11 @@ describe('<RoadworksContent />', () => {
   it('does show text correctly', () => {
     const { container } = renderWithProviders(<RoadworksContent {...mockProps} />);
 
-    const h4 = container.querySelectorAll('h4');
+    const h3 = container.querySelectorAll('h3');
     const p = container.querySelectorAll('p');
     const roadworkDetails = mockProps.item.announcements[0];
     const restrictionsArray = roadworkDetails.additional_info.restrictions[0];
-    expect(h4[0].textContent).toContain(roadworkDetails.title);
+    expect(h3[0].textContent).toContain(roadworkDetails.title);
     expect(p[0].textContent).toContain(roadworkDetails.description);
     expect(p[1].textContent).toContain(roadworkDetails.comment);
     expect(p[2].textContent).toContain(

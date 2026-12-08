@@ -360,7 +360,7 @@ const AirMonitoringContent = ({ intl, station }) => {
   return (
     <StyledPopupInner>
       <StyledContentHeader>
-        <StyledHeaderText component="h4">{stationName}</StyledHeaderText>
+        <StyledHeaderText component="h3">{stationName}</StyledHeaderText>
         <StyledDateContainer>
           <DatePickerDialog
             value={selectedDate}

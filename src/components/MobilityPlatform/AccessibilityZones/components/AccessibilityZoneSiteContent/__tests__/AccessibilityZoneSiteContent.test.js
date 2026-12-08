@@ -39,7 +39,7 @@ describe('<AccessibilityZoneSiteContent />', () => {
     const marker = { name: 'Moikoisten päiväkoti', groups: sharedGroups };
     const { container } = renderWithProviders(<AccessibilityZoneSiteContent marker={marker} />);
     // Each name comes before the travel times of its site.
-    expect([...container.querySelectorAll('h4, p')].map(item => item.textContent)).toEqual([
+    expect([...container.querySelectorAll('h3, p')].map(item => item.textContent)).toEqual([
       'Moikoisten päiväkoti',
       'Saavutettavuusalueet',
       'Moikoisten päiväkoti',

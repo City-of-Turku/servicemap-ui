@@ -426,6 +426,7 @@ const translations = {
   'map': 'Map',
   'map.open': 'Open Map',
   'map.close': 'Close Map',
+  'map.heading': 'Map view',
   'map.ariaLabel': 'Map. Currently map information is only accessible visually.',
   'map.screenReaderInfo.embed': 'To browse the services shown on the map as a list, open the Service Map.',
   'map.attribution.osm': 'Base map &copy; Turun kaupunki, license CC BY 4.0 | &copy; <a href="http://osm.org/copyright">OpenStreetMap contributors</a>',

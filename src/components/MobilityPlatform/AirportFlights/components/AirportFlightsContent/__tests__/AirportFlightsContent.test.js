@@ -52,9 +52,11 @@ describe('<AirportFlightsContent />', () => {
   it('does show text', () => {
     const { container } = renderWithProviders(<AirportFlightsContent {...mockProps} />);
     const p = container.querySelectorAll('p');
-    const h4 = container.querySelector('h4');
-    expect(h4.textContent).toContain(finnishTranslations['mobilityPlatform.content.airport.title']);
-    expect(p[0].textContent).toContain(finnishTranslations['mobilityPlatform.content.airport.departees']);
-    expect(p[1]).toBeInTheDocument();
+    const h3 = container.querySelector('h3');
+    const h4 = container.querySelectorAll('h4');
+    expect(h3.textContent).toContain(finnishTranslations['mobilityPlatform.content.airport.title']);
+    expect(h4[0].textContent).toContain(finnishTranslations['mobilityPlatform.content.airport.departees']);
+    expect(h4[1].textContent).toContain(finnishTranslations['mobilityPlatform.content.airport.arrivals']);
+    expect(p[0]).toBeInTheDocument();
   });
 });

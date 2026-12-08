@@ -11,7 +11,7 @@ const AccessibilityZoneSiteContent = ({ marker }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {marker.name}
         </Typography>
       </StyledHeaderContainer>
