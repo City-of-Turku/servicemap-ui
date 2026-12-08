@@ -80,7 +80,7 @@ function IceDescriptionSection({ title, rawHtml }) {
         <Typography
           id={headingId}
           variant="body2"
-          component="h5"
+          component="h4"
           style={{ fontWeight: 600, margin: '0 0 2px', fontSize: '0.875rem' }}
         >
           {title}
@@ -142,7 +142,7 @@ function SportsFacilityPopupFrame({ title, children }) {
     <StyledContainer style={{ textAlign: 'left' }}>
       <section aria-labelledby={titleId}>
         <StyledHeaderContainer style={{ textAlign: 'left' }}>
-          <Typography id={titleId} variant="subtitle1" component="h4">
+          <Typography id={titleId} variant="subtitle1" component="h3">
             {title}
           </Typography>
         </StyledHeaderContainer>

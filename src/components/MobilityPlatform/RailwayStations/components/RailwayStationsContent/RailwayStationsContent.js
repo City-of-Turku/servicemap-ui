@@ -99,14 +99,14 @@ const RailwayStationsContent = ({ item, stationsData }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {item?.stationName}
         </Typography>
       </StyledHeaderContainer>
       <div>
         <div>
           <StyledTextContainer>
-            <Typography variant="subtitle1" component="h5">
+            <Typography variant="subtitle1" component="h4">
               {intl.formatMessage({ id: 'mobilityPlatform.content.departingTrains.title' })}
             </Typography>
           </StyledTextContainer>
@@ -130,7 +130,7 @@ const RailwayStationsContent = ({ item, stationsData }) => {
         </div>
         <div>
           <StyledTextContainer>
-            <Typography variant="subtitle1" component="h5">
+            <Typography variant="subtitle1" component="h4">
               {intl.formatMessage({ id: 'mobilityPlatform.content.arrivingTrains.title' })}
             </Typography>
           </StyledTextContainer>
