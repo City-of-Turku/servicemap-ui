@@ -2,56 +2,31 @@ import { Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { useIntl } from 'react-intl';
-import styled from '@emotion/styled';
-import {
-  StyledContainer, StyledFlexContainer, StyledHeaderContainer, StyledTextContainer,
-} from '../../../styled/styled';
+import { StyledContainer, StyledHeaderContainer } from '../../../styled/styled';
 import DateTimeText from '../../../DateTimeText';
+import TimetableTable, { TimetableIcon } from '../../../TimetableTable';
 
 /** Show incoming and departing ships of the selected port */
 const PortInfoContent = ({ portItem, portCalls }) => {
   const intl = useIntl();
 
-  const renderText = msgId => (
-    <StyledTextContainer>
-      <Typography variant="subtitle1" component="h4">
-        {intl.formatMessage({ id: msgId })}
-      </Typography>
-    </StyledTextContainer>
-  );
-
-  const renderValue = value => (
-    <StyledTextContainer>
-      <Typography variant="body2" component="p">
-        {value}
-      </Typography>
-    </StyledTextContainer>
-  );
-
-  const renderArrivals = () => (
-    <div>
-      {renderText('mobilityPlatform.content.portInfo.arrivals')}
-      {portCalls?.map(item => (
-        <StyledFlexContainer key={item.portCallTimestamp}>
-          <FerryIcon color="rgba(7, 44, 115, 255)" className="icon-icon-hsl-ferry" />
-          {renderValue(item.vesselName)}
-          <DateTimeText dateTimeText={item.portAreaDetails[0].eta} />
-        </StyledFlexContainer>
-      ))}
-    </div>
-  );
-
-  const renderDeparting = () => (
-    <div>
-      {renderText('mobilityPlatform.content.portInfo.departing')}
-      {portCalls?.map(item => (
-        <StyledFlexContainer key={item.portCallId}>
-          <FerryIcon color="rgba(7, 44, 115, 255)" className="icon-icon-hsl-ferry" />
-          {renderValue(item.vesselName)}
-          <DateTimeText dateTimeText={item.portAreaDetails[0].etd} />
-        </StyledFlexContainer>
-      ))}
-    </div>
+  // A ship is listed only in the tables it has a time for, e.g. a ship ending its voyage has no departure time.
+  const renderPortCalls = (titleId, emptyId, timeField, timeColumnId) => (
+    <TimetableTable
+      title={intl.formatMessage({ id: titleId })}
+      emptyText={intl.formatMessage({ id: emptyId })}
+      icon={<TimetableIcon className="icon-icon-hsl-ferry" />}
+      columns={[
+        intl.formatMessage({ id: 'mobilityPlatform.content.timetable.vessel' }),
+        intl.formatMessage({ id: timeColumnId }),
+      ]}
+      rows={portCalls
+        .filter(item => item.portAreaDetails?.[0]?.[timeField])
+        .map(item => ({
+          key: item.portCallId,
+          cells: [item.vesselName, <DateTimeText dateTimeText={item.portAreaDetails[0][timeField]} />],
+        }))}
+    />
   );
 
   return (
@@ -62,23 +37,22 @@ const PortInfoContent = ({ portItem, portCalls }) => {
         </Typography>
       </StyledHeaderContainer>
       <>
-        {renderArrivals()}
-        {renderDeparting()}
+        {renderPortCalls(
+          'mobilityPlatform.content.portInfo.arrivals',
+          'mobilityPlatform.content.portInfo.arrivals.empty',
+          'eta',
+          'mobilityPlatform.content.time.estimatedArrival',
+        )}
+        {renderPortCalls(
+          'mobilityPlatform.content.portInfo.departing',
+          'mobilityPlatform.content.portInfo.departing.empty',
+          'etd',
+          'mobilityPlatform.content.time.estimatedDeparture',
+        )}
       </>
     </StyledContainer>
   );
 };
-
-const FerryIcon = styled.span(({ color }) => ({
-  fontSize: 20,
-  width: '20px',
-  height: '20px',
-  lineHeight: '21px',
-  marginLeft: '6px',
-  marginRight: '4px',
-  marginTop: '8px',
-  color,
-}));
 
 PortInfoContent.propTypes = {
   portItem: PropTypes.shape({

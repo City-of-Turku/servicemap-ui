@@ -15,45 +15,45 @@ exports[`<RailwayStationsContent /> should match snapshot 1`] = `
       </h3>
     </div>
     <div>
-      <div>
-        <div
-          class="css-1fhgjcy"
+      <div
+        class="css-1fhgjcy"
+      >
+        <h4
+          class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
+          id="mui-1-heading"
         >
-          <h4
-            class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
-          >
-            Lähtevät junat:
-          </h4>
-        </div>
-        <div
-          class="css-1fhgjcy"
-        >
-          <p
-            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-          >
-            Ei lähteviä junia
-          </p>
-        </div>
+          Lähtevät junat
+        </h4>
       </div>
-      <div>
-        <div
-          class="css-1fhgjcy"
+      <div
+        class="css-1fhgjcy"
+      >
+        <p
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
         >
-          <h4
-            class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
-          >
-            Saapuvat junat:
-          </h4>
-        </div>
-        <div
-          class="css-1fhgjcy"
+          Ei lähteviä junia
+        </p>
+      </div>
+    </div>
+    <div>
+      <div
+        class="css-1fhgjcy"
+      >
+        <h4
+          class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
+          id="mui-2-heading"
         >
-          <p
-            class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-          >
-            Ei saapuvia junia
-          </p>
-        </div>
+          Saapuvat junat
+        </h4>
+      </div>
+      <div
+        class="css-1fhgjcy"
+      >
+        <p
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        >
+          Ei saapuvia junia
+        </p>
       </div>
     </div>
   </div>

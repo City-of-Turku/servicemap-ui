@@ -6,18 +6,19 @@ import { css } from '@emotion/css';
 import { format } from 'date-fns';
 import { ReactSVG } from 'react-svg';
 import planeIcon from 'servicemap-ui-turku/assets/icons/icons-icon_airplane-square.svg';
-import {
-  StyledContainer, StyledHeaderContainer, StyledFlexContainer, StyledTextContainer,
-} from '../../../styled/styled';
+import { StyledContainer, StyledHeaderContainer } from '../../../styled/styled';
 import DateTimeText from '../../../DateTimeText';
+import TimetableTable, { TIMETABLE_ICON_COLOR } from '../../../TimetableTable';
 
 const AirportFlightsContent = ({ arrivals, departees }) => {
   const intl = useIntl();
 
   const iconClass = css({
-    fill: 'rgba(7, 44, 115, 255)',
+    display: 'inline-flex',
+    fill: TIMETABLE_ICON_COLOR,
     width: '18px',
     height: '18px',
+    marginRight: '6px',
   });
 
   const currentDate = new Date();
@@ -45,20 +46,16 @@ const AirportFlightsContent = ({ arrivals, departees }) => {
     }
   };
 
-  const renderText = (translationId, isTitle) => (
-    <StyledTextContainer>
-      <Typography variant={isTitle ? 'subtitle1' : 'body2'} component={isTitle ? 'h4' : 'p'}>
-        {intl.formatMessage({ id: translationId })}
-      </Typography>
-    </StyledTextContainer>
-  );
+  const flightColumn = intl.formatMessage({ id: 'mobilityPlatform.content.timetable.flight' });
 
-  const renderValueText = value => (
-    <StyledTextContainer>
-      <Typography variant="body2" component="p">
-        {value}
-      </Typography>
-    </StyledTextContainer>
+  const renderFlights = (flights, titleId, emptyId, columns, getCells) => (
+    <TimetableTable
+      title={intl.formatMessage({ id: titleId })}
+      emptyText={intl.formatMessage({ id: emptyId })}
+      icon={<ReactSVG src={planeIcon} className={iconClass} wrapper="span" aria-hidden="true" />}
+      columns={columns}
+      rows={flights.map(item => ({ key: `${item.fltnr}-${item.sdt}`, cells: getCells(item) }))}
+    />
   );
 
   return (
@@ -68,38 +65,25 @@ const AirportFlightsContent = ({ arrivals, departees }) => {
           {intl.formatMessage({ id: 'mobilityPlatform.content.airport.title' })}
         </Typography>
       </StyledHeaderContainer>
-      <div>
-        {renderText('mobilityPlatform.content.airport.departees', true)}
-        {!filterDepartees?.length ? (
-          renderText('mobilityPlatform.content.airport.departees.empty')
-        ) : null}
-        {filterDepartees?.map(item => (
-          <StyledFlexContainer key={item.sdt}>
-            <StyledTextContainer>
-              <ReactSVG src={planeIcon} className={iconClass} />
-            </StyledTextContainer>
-            {renderValueText(item.fltnr)}
-            {renderValueText(getLocalizedCities(item.route_n_1))}
-            <DateTimeText dateTimeText={item.sdt} />
-          </StyledFlexContainer>
-        ))}
-      </div>
-      <div>
-        {renderText('mobilityPlatform.content.airport.arrivals', true)}
-        {!filterArrivals?.length ? (
-          renderText('mobilityPlatform.content.airport.arrivals.empty')
-        ) : null}
-        {filterArrivals?.map(item => (
-          <StyledFlexContainer key={item.sdt}>
-            <StyledTextContainer>
-              <ReactSVG src={planeIcon} className={iconClass} />
-            </StyledTextContainer>
-            {renderValueText(item.fltnr)}
-            {renderText('mobilityPlatform.content.airport.cities.turku')}
-            <DateTimeText dateTimeText={item.sdt} />
-          </StyledFlexContainer>
-        ))}
-      </div>
+      {renderFlights(
+        filterDepartees,
+        'mobilityPlatform.content.airport.departees',
+        'mobilityPlatform.content.airport.departees.empty',
+        [
+          flightColumn,
+          intl.formatMessage({ id: 'mobilityPlatform.content.timetable.destination' }),
+          intl.formatMessage({ id: 'mobilityPlatform.content.time.scheduledDeparture' }),
+        ],
+        item => [item.fltnr, getLocalizedCities(item.route_n_1), <DateTimeText dateTimeText={item.sdt} />],
+      )}
+      {/* No destination column for arriving flights, it would be Turku on every row */}
+      {renderFlights(
+        filterArrivals,
+        'mobilityPlatform.content.airport.arrivals',
+        'mobilityPlatform.content.airport.arrivals.empty',
+        [flightColumn, intl.formatMessage({ id: 'mobilityPlatform.content.time.scheduledArrival' })],
+        item => [item.fltnr, <DateTimeText dateTimeText={item.sdt} />],
+      )}
     </StyledContainer>
   );
 };
