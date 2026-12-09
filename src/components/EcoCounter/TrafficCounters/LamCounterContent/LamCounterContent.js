@@ -136,7 +136,7 @@ const LamCounterContent = ({ station }) => {
     if (userType === 'at') {
       return (
         <StyledIconContainer>
-          <ReactSVG className={iconClass} src={iconCar} />
+          <ReactSVG className={iconClass} src={iconCar} aria-hidden="true" />
         </StyledIconContainer>
       );
     }

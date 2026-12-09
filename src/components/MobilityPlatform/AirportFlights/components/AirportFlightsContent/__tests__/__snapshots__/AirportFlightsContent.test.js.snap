@@ -20,8 +20,9 @@ exports[`<AirportFlightsContent /> should match snapshot 1`] = `
       >
         <h4
           class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
+          id="mui-1-heading"
         >
-          Lähtevät lennot:
+          Lähtevät lennot
         </h4>
       </div>
       <div
@@ -40,8 +41,9 @@ exports[`<AirportFlightsContent /> should match snapshot 1`] = `
       >
         <h4
           class="MuiTypography-root MuiTypography-subtitle1 css-dlbwt1-MuiTypography-root"
+          id="mui-2-heading"
         >
-          Saapuvat lennot:
+          Saapuvat lennot
         </h4>
       </div>
       <div

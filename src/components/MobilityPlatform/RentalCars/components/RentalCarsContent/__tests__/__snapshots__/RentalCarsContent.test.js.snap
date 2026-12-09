@@ -73,7 +73,7 @@ exports[`<RentalCarsContent /> should work 1`] = `
     </div>
     <div>
       <img
-        alt="shared use car"
+        alt="Yhteiskäyttöauto Testimerkki Testiauto"
         src="https://vehicles-cdn.24rent.fi/undefined_medium.jpeg"
       />
     </div>
