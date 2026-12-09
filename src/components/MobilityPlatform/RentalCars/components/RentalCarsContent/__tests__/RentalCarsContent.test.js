@@ -55,5 +55,6 @@ describe('<RentalCarsContent />', () => {
 
     const image = container.querySelector('img');
     expect(image).toBeInTheDocument();
+    expect(image).toHaveAttribute('alt', 'Yhteiskäyttöauto Testimerkki Testiauto');
   });
 });

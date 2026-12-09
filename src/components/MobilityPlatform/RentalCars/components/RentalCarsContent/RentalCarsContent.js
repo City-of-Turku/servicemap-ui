@@ -81,7 +81,13 @@ const RentalCarsContent = ({ car }) => {
       </StyledTextContainer>
       {contentText('mobilityPlatform.content.rentalCars.address', car.homeLocationData.fullAddress)}
       <div>
-        <img src={`https://vehicles-cdn.24rent.fi/${car.id}_medium.jpeg`} alt="shared use car" />
+        <img
+          src={`https://vehicles-cdn.24rent.fi/${car.id}_medium.jpeg`}
+          alt={intl.formatMessage(
+            { id: 'mobilityPlatform.content.rentalCars.imageAlt' },
+            { manufacturer: car.vehicleModelData.manufacturer, model: car.vehicleModelData.name },
+          )}
+        />
       </div>
     </StyledContainer>
   );
