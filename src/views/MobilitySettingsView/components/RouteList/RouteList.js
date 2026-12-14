@@ -6,6 +6,7 @@ import { isDataValid } from '../../../../components/MobilityPlatform/utils/utils
 import { StyledCheckboxItem } from '../styled/styled';
 import RouteLength from '../RouteLength';
 import Description from '../Description';
+import CultureRouteStops from '../CultureRouteStops';
 import Pagination from '../Pagination';
 
 const RouteList = ({
@@ -31,7 +32,12 @@ const RouteList = ({
     }
     if (type === 'CultureRoute') {
       return (
-        item.id === routeAttr ? <Description key={item.name} route={item} /> : null
+        item.id === routeAttr ? (
+          <React.Fragment key={item.name}>
+            <Description route={item} />
+            <CultureRouteStops routeId={item.id} />
+          </React.Fragment>
+        ) : null
       );
     }
     return null;
