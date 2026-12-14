@@ -122,6 +122,9 @@ function maintenanceConditionDisplayValue(maintenance, intl) {
   if (maintenance.condition === 'USABLE') {
     return intl.formatMessage({ id: 'mobilityPlatform.popup.conditioned.yes' });
   }
+  if (maintenance.condition === 'FAIRLY_USABLE') {
+    return intl.formatMessage({ id: 'mobilityPlatform.popup.conditioned.fairly' });
+  }
   if (maintenance.condition === 'UNUSABLE') {
     return intl.formatMessage({ id: 'mobilityPlatform.popup.conditioned.no' });
   }
@@ -160,7 +163,14 @@ SportsFacilityPopupFrame.defaultProps = {
   children: null,
 };
 
-function SharedSportsMaintenancePopupRows({ maintenance, intl, note }) {
+function attentionDisplayValue(kind, code, intl) {
+  const id = `mobilityPlatform.popup.attention.${kind}.${code}`;
+  return code > 0 && intl.messages?.[id] ? intl.formatMessage({ id }) : null;
+}
+
+function SharedSportsMaintenancePopupRows({
+  maintenance, intl, note, attentionKind, attention,
+}) {
   return (
     <>
       <MaintenancePopupRow
@@ -170,6 +180,10 @@ function SharedSportsMaintenancePopupRows({ maintenance, intl, note }) {
       <MaintenancePopupRow
         labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.maintainedAt' })}
         value={maintenanceDateDisplayValue(maintenance, intl)}
+      />
+      <MaintenancePopupRow
+        labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.attention' })}
+        value={attentionKind ? attentionDisplayValue(attentionKind, attention, intl) : null}
       />
       <MaintenancePopupRow
         labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.conditionNote' })}
@@ -187,12 +201,17 @@ SharedSportsMaintenancePopupRows.propTypes = {
   intl: PropTypes.shape({
     formatMessage: PropTypes.func.isRequired,
     locale: PropTypes.string,
+    messages: PropTypes.objectOf(PropTypes.string),
   }).isRequired,
   note: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+  attentionKind: PropTypes.oneOf(['ice', 'ski']),
+  attention: PropTypes.number,
 };
 
 SharedSportsMaintenancePopupRows.defaultProps = {
   note: null,
+  attentionKind: null,
+  attention: 0,
 };
 
 const SportsFacilitiesMaintenance = () => {
@@ -292,12 +311,15 @@ const SportsFacilitiesMaintenance = () => {
     blue: 'rgba(7, 44, 115, 255)',
     purple: 'rgba(202, 15, 212, 255)',
     gray: 'rgba(128, 128, 128, 255)',
+    orange: 'rgba(179, 87, 0, 255)',
   };
 
   const getIceTrackColor = condition => {
     switch (condition) {
       case 'USABLE':
         return colorValues.green;
+      case 'FAIRLY_USABLE':
+        return colorValues.orange;
       case 'UNUSABLE':
         return colorValues.purple;
       default:
@@ -316,7 +338,7 @@ const SportsFacilitiesMaintenance = () => {
       if (!maintenance) return false;
 
       if (sportsMaintenancePeriod === '1day' || sportsMaintenancePeriod === '3days') {
-        return maintenance.condition === 'USABLE';
+        return maintenance.condition === 'USABLE' || maintenance.condition === 'FAIRLY_USABLE';
       }
       if (sportsMaintenancePeriod === 'over3days') {
         return maintenance.condition === 'UNUSABLE';
@@ -400,7 +422,13 @@ const SportsFacilitiesMaintenance = () => {
 
     return (
       <SportsFacilityPopupFrame title={title}>
-        <SharedSportsMaintenancePopupRows maintenance={maintenance} intl={intl} note={note} />
+        <SharedSportsMaintenancePopupRows
+          maintenance={maintenance}
+          intl={intl}
+          note={note}
+          attentionKind="ice"
+          attention={parsed.condition_attention}
+        />
         <IceDescriptionSection
           title={intl.formatMessage({ id: 'mobilityPlatform.popup.iceTrack.description' })}
           rawHtml={parsed.description}
@@ -414,9 +442,7 @@ const SportsFacilitiesMaintenance = () => {
     const title = getTranslatedUnitName(unit, intl.locale)
       || intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.title' });
     const parsed = parseSkiUnitDescription(unit.description);
-    const note = maintenance.maintained_at
-      ? displayableConditionNote(parsed.condition_note)
-      : null;
+    const note = displayableConditionNote(parsed.condition_note);
 
     return (
       <SportsFacilityPopupFrame title={title}>
@@ -428,7 +454,13 @@ const SportsFacilitiesMaintenance = () => {
           labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.lights' })}
           value={hasPopupDisplayValue(parsed.lights) ? parsed.lights : null}
         />
-        <SharedSportsMaintenancePopupRows maintenance={maintenance} intl={intl} note={note} />
+        <SharedSportsMaintenancePopupRows
+          maintenance={maintenance}
+          intl={intl}
+          note={note}
+          attentionKind="ski"
+          attention={parsed.condition_attention}
+        />
       </SportsFacilityPopupFrame>
     );
   };
