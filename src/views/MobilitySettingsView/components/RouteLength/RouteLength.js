@@ -3,59 +3,29 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import styled from '@emotion/styled';
+import {
+  formatBicycleRouteLength,
+  getBicycleRouteDescriptionId,
+} from '../../../../components/MobilityPlatform/BicycleRoutes/bicycleRouteUtils';
 
 const RouteLength = ({ route }) => {
   const intl = useIntl();
 
-  const formatRoutelength = inputLength => Math.round(inputLength / 1000);
-
-  const renderRouteText = routeName => {
-    switch (routeName) {
-      case 'EuroVelo':
-        return (
-          <StyledTypography component="p" variant="body2">
-            {intl.formatMessage({ id: 'mobilityPlatform.menu.bicycleRoutes.euroVelo' })}
-          </StyledTypography>
-        );
-      case 'Saariston rengastie':
-        return (
-          <StyledTypography component="p" variant="body2">
-            {intl.formatMessage({ id: 'mobilityPlatform.menu.bicycleRoutes.archipelagoTrail' })}
-          </StyledTypography>
-        );
-      case 'Aurajoentie':
-        return (
-          <StyledTypography component="p" variant="body2">
-            {intl.formatMessage({ id: 'mobilityPlatform.menu.bicycleRoutes.auraRiverTrail' })}
-          </StyledTypography>
-        );
-      default:
-        return null;
-    }
-  };
-
-  const generateTranslations = routeName => {
-    const split = routeName.split(' ');
-    const [a, b] = split;
-    if (a === 'Seutureitti') {
-      return (
-        <StyledTypography component="p" variant="body2">
-          {intl.formatMessage({ id: `mobilityPlatform.menu.bicycleRoutes.regionalTrail${b}` })}
-        </StyledTypography>
-      );
-    }
-    return renderRouteText(routeName);
-  };
+  const descriptionId = getBicycleRouteDescriptionId(route.name_fi);
 
   return (
     <StyledContainer>
       <Typography component="p" variant="body2">
         {intl.formatMessage(
           { id: 'mobilityPlatform.menu.bicycleRoutes.length' },
-          { value: formatRoutelength(route.length) },
+          { value: formatBicycleRouteLength(route.length) },
         )}
       </Typography>
-      {generateTranslations(route.name_fi)}
+      {descriptionId ? (
+        <StyledTypography component="p" variant="body2">
+          {intl.formatMessage({ id: descriptionId })}
+        </StyledTypography>
+      ) : null}
     </StyledContainer>
   );
 };

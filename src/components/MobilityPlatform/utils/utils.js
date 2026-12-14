@@ -115,6 +115,13 @@ const getDistanceBetweenPoints = (lat1, lng1, lat2, lng2) => {
   return R * c;
 };
 
+// Items have either name_fi or name for the Finnish name
+const getLocalizedName = (item, getLocaleText) => getLocaleText({
+  fi: item.name_fi ?? item.name,
+  en: item.name_en,
+  sv: item.name_sv,
+});
+
 export {
   isDataValid,
   isObjValid,
@@ -131,4 +138,5 @@ export {
   checkMapType,
   optionsToParams,
   getDistanceBetweenPoints,
+  getLocalizedName,
 };

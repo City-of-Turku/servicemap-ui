@@ -1,7 +1,7 @@
 import { ButtonBase, Typography } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
@@ -11,11 +11,13 @@ import routeUnitIconBw from 'servicemap-ui-turku/assets/icons/contrast/icons-ico
 import { useMobilityPlatformContext } from '../../../../../context/MobilityPlatformContext';
 import { useAccessibleMap } from '../../../../../redux/selectors/settings';
 import { createIcon } from '../../../utils/utils';
+import { getCultureRouteUnits } from '../../cultureRouteUtils';
 import useLocaleText from '../../../../../utils/useLocaleText';
 import AccessibleMarker from '../../../../AccessibleMarker';
 
 const CultureRouteUnits = ({ cultureRouteUnits }) => {
-  const { cultureRouteId } = useMobilityPlatformContext();
+  const { cultureRouteId, cultureRouteUnitToShow, setCultureRouteUnitToShow } = useMobilityPlatformContext();
+  const markerRefs = useRef({});
 
   const intl = useIntl();
 
@@ -36,14 +38,20 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
     }
   };
 
-  const filterRouteUnits = data => {
-    if (data && data.length > 0) {
-      return data.filter(item => item.mobile_unit_group.id === cultureRouteId);
-    }
-    return [];
-  };
+  const activeCultureRouteUnits = getCultureRouteUnits(cultureRouteUnits, cultureRouteId);
 
-  const activeCultureRouteUnits = filterRouteUnits(cultureRouteUnits);
+  useEffect(() => {
+    if (!cultureRouteUnitToShow) return;
+    const marker = markerRefs.current[cultureRouteUnitToShow];
+    if (!marker) {
+      if (activeCultureRouteUnits.length > 0) setCultureRouteUnitToShow(null);
+      return;
+    }
+    setCultureRouteUnitToShow(null);
+    map.invalidateSize();
+    marker.openPopup();
+    marker.getElement()?.focus({ preventScroll: true });
+  }, [cultureRouteUnitToShow, activeCultureRouteUnits.length, setCultureRouteUnitToShow, map]);
 
   /**
    * Returns description based on locale
@@ -98,6 +106,9 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
       activeCultureRouteUnits.map(item => (
         <AccessibleMarker
           key={item.id}
+          ref={marker => {
+            markerRefs.current[item.id] = marker;
+          }}
           typeId="mobilityPlatform.marker.cultureRouteUnit"
           name={{ fi: item.name, sv: item.name_sv, en: item.name_en }}
           icon={customIcon}
