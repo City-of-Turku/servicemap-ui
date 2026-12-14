@@ -12,7 +12,7 @@ const AccessibilityZoneAreaContent = ({ group, item }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {group.name}
         </Typography>
       </StyledHeaderContainer>

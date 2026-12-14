@@ -13,7 +13,9 @@ import {
 import { fetchObservationDatas } from '../../../EnvironmentDataAPI/EnvironmentDataAPI';
 import { formatDates, formatMonths } from '../../../../../EcoCounter/utils';
 import DatePickerDialog from '../../../../../DatePickerDialog';
-import { StyledPopupInner, StyledContentHeader } from '../../../../styled/styled';
+import {
+  StyledPopupInner, StyledContentHeader, StyledList, StyledListItem,
+} from '../../../../styled/styled';
 
 const AirMonitoringContent = ({ intl, station }) => {
   const [airQualityDays, setAirQualityDays] = useState([]);
@@ -306,9 +308,9 @@ const AirMonitoringContent = ({ intl, station }) => {
   };
 
   const renderAirQuality = measurement => (
-    <div>
+    <>
       <StyledTextContainer>
-        <Typography key={measurement.id} variant="body2" component="p">
+        <Typography variant="body2" component="p">
           {`${intl.formatMessage({ id: getParameterText(measurement.parameter) })}: ${renderFixedDecimals(
             measurement.value,
           )}`}
@@ -322,12 +324,12 @@ const AirMonitoringContent = ({ intl, station }) => {
         </StyledTextContainer>
         <StyledColorBox sx={{ bgcolor: getColorValues(measurement.value) }} />
       </StyledFlexContainer>
-    </div>
+    </>
   );
 
   const renderConcentrations = measurement => (
     <StyledTextContainer>
-      <Typography key={measurement.id} variant="body2" component="p">
+      <Typography variant="body2" component="p">
         {`${intl.formatMessage({ id: getParameterText(measurement.parameter) })}: ${renderFixedDecimals(measurement.value, true)}`}
       </Typography>
     </StyledTextContainer>
@@ -343,15 +345,15 @@ const AirMonitoringContent = ({ intl, station }) => {
               {formatDate(item)}
             </Typography>
           </StyledTextContainer>
-          <div>
+          <StyledList>
             {item?.measurements?.map(measurement => (
-              <div key={`${measurement.parameter}${measurement.value}`}>
+              <StyledMeasurementItem key={`${measurement.parameter}${measurement.value}`}>
                 {measurement.parameter === 'AQINDEX_PT1H_avg'
                   ? renderAirQuality(measurement)
                   : renderConcentrations(measurement)}
-              </div>
+              </StyledMeasurementItem>
             ))}
-          </div>
+          </StyledList>
         </StyledBox>
       </Card>
     ));
@@ -360,7 +362,7 @@ const AirMonitoringContent = ({ intl, station }) => {
   return (
     <StyledPopupInner>
       <StyledContentHeader>
-        <StyledHeaderText component="h4">{stationName}</StyledHeaderText>
+        <StyledHeaderText component="h3">{stationName}</StyledHeaderText>
         <StyledDateContainer>
           <DatePickerDialog
             value={selectedDate}
@@ -446,6 +448,10 @@ const StyledDateSteps = styled.div(() => ({
 const StyledContainer = styled(Container)(({ theme }) => ({
   paddingLeft: theme.spacing(1.5),
   paddingRight: theme.spacing(1.5),
+}));
+
+const StyledMeasurementItem = styled(StyledListItem)(() => ({
+  marginTop: 0,
 }));
 
 const StyledFlexContainer = styled.div(() => ({

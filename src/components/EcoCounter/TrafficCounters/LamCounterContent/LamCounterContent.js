@@ -136,7 +136,7 @@ const LamCounterContent = ({ station }) => {
     if (userType === 'at') {
       return (
         <StyledIconContainer>
-          <ReactSVG className={iconClass} src={iconCar} />
+          <ReactSVG className={iconClass} src={iconCar} aria-hidden="true" />
         </StyledIconContainer>
       );
     }
@@ -438,7 +438,7 @@ const LamCounterContent = ({ station }) => {
   return (
     <>
       <StyledContentHeader isNarrow={isNarrow}>
-        <StyledHeaderSubtitle component="h4">
+        <StyledHeaderSubtitle component="h3">
           {displayedStationName}
         </StyledHeaderSubtitle>
         <StyledDateContainer>

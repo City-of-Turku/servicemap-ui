@@ -10,7 +10,7 @@ const AccessibilityAreasContent = ({ item }) => {
   const contentInfo = (
     <StyledContainer>
       <StyledHeaderContainer>
-        <Typography variant="subtitle1" component="h4">
+        <Typography variant="subtitle1" component="h3">
           {item.name_fi}
         </Typography>
       </StyledHeaderContainer>
