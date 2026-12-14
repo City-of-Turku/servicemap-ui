@@ -1043,6 +1043,12 @@ const translations = {
   'mobilityPlatform.popup.conditioned.fairly': 'Kyllä, kohtalainen',
   'mobilityPlatform.popup.conditioned.no': 'Ei',
   'mobilityPlatform.popup.conditionNote': 'Kunnostusmerkintä',
+  'mobilityPlatform.popup.attention': 'Huomio',
+  'mobilityPlatform.popup.attention.ice.1': 'Hiekkaa jäällä',
+  'mobilityPlatform.popup.attention.ice.2': 'Vettä jäällä',
+  'mobilityPlatform.popup.attention.ski.1': 'Vähäluminen',
+  'mobilityPlatform.popup.attention.ski.2': 'Jäinen',
+  'mobilityPlatform.popup.attention.ski.3': 'Hiekkaa ladulla',
   'mobilityPlatform.popup.iceTrack.description': 'Kuvaus',
   'mobilityPlatform.popup.unitId': 'Yksikkö ID',
 

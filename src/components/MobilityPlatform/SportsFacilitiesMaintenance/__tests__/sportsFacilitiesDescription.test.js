@@ -3,6 +3,7 @@ import {
   getTranslatedUnitName,
   hasPopupDisplayValue,
   hideBrFromScreenReader,
+  parseConditionAttention,
   parseIceUnitDescription,
   parseSkiUnitDescription,
   sanitizeIceMaintenanceHtml,
@@ -37,7 +38,27 @@ describe('sportsFacilitiesDescription', () => {
         length: '1,4',
         lights: '6-22',
         condition_note: 'Ok',
+        condition_attention: 0,
       });
+    });
+
+    it('parses condition_attention', () => {
+      const raw = JSON.stringify({
+        length: '', lights: '', condition_note: null, condition_attention: 3,
+      });
+      expect(parseSkiUnitDescription(raw).condition_attention).toBe(3);
+    });
+  });
+
+  describe('parseConditionAttention', () => {
+    it('tolerates missing and invalid values', () => {
+      expect(parseConditionAttention(undefined)).toBe(0);
+      expect(parseConditionAttention(null)).toBe(0);
+      expect(parseConditionAttention('x')).toBe(0);
+      expect(parseConditionAttention(-1)).toBe(0);
+      expect(parseConditionAttention(1.5)).toBe(0);
+      expect(parseConditionAttention('2')).toBe(2);
+      expect(parseConditionAttention(1)).toBe(1);
     });
   });
 
@@ -49,6 +70,12 @@ describe('sportsFacilitiesDescription', () => {
       });
       expect(parseIceUnitDescription(raw).condition_note).toBe('Hyvä');
       expect(parseIceUnitDescription(raw).description).toBe('<p>Hi</p>');
+      expect(parseIceUnitDescription(raw).condition_attention).toBe(0);
+    });
+
+    it('parses ice condition_attention', () => {
+      const raw = JSON.stringify({ condition_note: null, description: '', condition_attention: 2 });
+      expect(parseIceUnitDescription(raw).condition_attention).toBe(2);
     });
 
     it('accepts conditioned_note alias', () => {

@@ -1052,6 +1052,12 @@ const translations = {
   'mobilityPlatform.popup.conditioned.fairly': 'Ja, någorlunda användbar',
   'mobilityPlatform.popup.conditioned.no': 'Nej',
   'mobilityPlatform.popup.conditionNote': 'Underhållsanmärkning (endast på finska)',
+  'mobilityPlatform.popup.attention': 'Observera',
+  'mobilityPlatform.popup.attention.ice.1': 'Sand på isen',
+  'mobilityPlatform.popup.attention.ice.2': 'Vatten på isen',
+  'mobilityPlatform.popup.attention.ski.1': 'Lite snö',
+  'mobilityPlatform.popup.attention.ski.2': 'Isigt',
+  'mobilityPlatform.popup.attention.ski.3': 'Sand på spåret',
   'mobilityPlatform.popup.iceTrack.description': 'Beskrivning (endast på finska)',
   'mobilityPlatform.popup.unitId': 'Enhets-ID',
 

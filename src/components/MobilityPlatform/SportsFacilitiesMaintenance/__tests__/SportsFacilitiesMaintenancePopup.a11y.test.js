@@ -110,4 +110,26 @@ describe('Sports facilities maintenance popup (a11y structure)', () => {
     expect(screen.queryByText(finnish['mobilityPlatform.popup.conditioned'])).not.toBeInTheDocument();
     expect(container.querySelector('dl')).toBeNull();
   });
+
+  it('SharedSportsMaintenancePopupRows shows attention text by target and hides it for 0', () => {
+    const Harness = ({ kind, attention }) => {
+      const intl = useIntl();
+      return (
+        <SharedSportsMaintenancePopupRows
+          maintenance={{ condition: 'USABLE' }}
+          intl={intl}
+          attentionKind={kind}
+          attention={attention}
+        />
+      );
+    };
+    const { unmount } = renderWithIntl(<Harness kind="ice" attention={2} />);
+    expect(screen.getByText(finnish['mobilityPlatform.popup.attention.ice.2'])).toBeInTheDocument();
+    unmount();
+    const second = renderWithIntl(<Harness kind="ski" attention={3} />);
+    expect(screen.getByText(finnish['mobilityPlatform.popup.attention.ski.3'])).toBeInTheDocument();
+    second.unmount();
+    renderWithIntl(<Harness kind="ski" attention={0} />);
+    expect(screen.queryByText(finnish['mobilityPlatform.popup.attention'])).not.toBeInTheDocument();
+  });
 });

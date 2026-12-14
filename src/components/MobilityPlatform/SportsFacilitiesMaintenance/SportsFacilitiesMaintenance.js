@@ -163,7 +163,14 @@ SportsFacilityPopupFrame.defaultProps = {
   children: null,
 };
 
-function SharedSportsMaintenancePopupRows({ maintenance, intl, note }) {
+function attentionDisplayValue(kind, code, intl) {
+  const id = `mobilityPlatform.popup.attention.${kind}.${code}`;
+  return code > 0 && intl.messages?.[id] ? intl.formatMessage({ id }) : null;
+}
+
+function SharedSportsMaintenancePopupRows({
+  maintenance, intl, note, attentionKind, attention,
+}) {
   return (
     <>
       <MaintenancePopupRow
@@ -173,6 +180,10 @@ function SharedSportsMaintenancePopupRows({ maintenance, intl, note }) {
       <MaintenancePopupRow
         labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.maintainedAt' })}
         value={maintenanceDateDisplayValue(maintenance, intl)}
+      />
+      <MaintenancePopupRow
+        labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.attention' })}
+        value={attentionKind ? attentionDisplayValue(attentionKind, attention, intl) : null}
       />
       <MaintenancePopupRow
         labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.conditionNote' })}
@@ -190,12 +201,17 @@ SharedSportsMaintenancePopupRows.propTypes = {
   intl: PropTypes.shape({
     formatMessage: PropTypes.func.isRequired,
     locale: PropTypes.string,
+    messages: PropTypes.objectOf(PropTypes.string),
   }).isRequired,
   note: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+  attentionKind: PropTypes.oneOf(['ice', 'ski']),
+  attention: PropTypes.number,
 };
 
 SharedSportsMaintenancePopupRows.defaultProps = {
   note: null,
+  attentionKind: null,
+  attention: 0,
 };
 
 const SportsFacilitiesMaintenance = () => {
@@ -406,7 +422,13 @@ const SportsFacilitiesMaintenance = () => {
 
     return (
       <SportsFacilityPopupFrame title={title}>
-        <SharedSportsMaintenancePopupRows maintenance={maintenance} intl={intl} note={note} />
+        <SharedSportsMaintenancePopupRows
+          maintenance={maintenance}
+          intl={intl}
+          note={note}
+          attentionKind="ice"
+          attention={parsed.condition_attention}
+        />
         <IceDescriptionSection
           title={intl.formatMessage({ id: 'mobilityPlatform.popup.iceTrack.description' })}
           rawHtml={parsed.description}
@@ -432,7 +454,13 @@ const SportsFacilitiesMaintenance = () => {
           labelText={intl.formatMessage({ id: 'mobilityPlatform.popup.skiTrail.lights' })}
           value={hasPopupDisplayValue(parsed.lights) ? parsed.lights : null}
         />
-        <SharedSportsMaintenancePopupRows maintenance={maintenance} intl={intl} note={note} />
+        <SharedSportsMaintenancePopupRows
+          maintenance={maintenance}
+          intl={intl}
+          note={note}
+          attentionKind="ski"
+          attention={parsed.condition_attention}
+        />
       </SportsFacilityPopupFrame>
     );
   };

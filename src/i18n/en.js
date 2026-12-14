@@ -1048,6 +1048,12 @@ const translations = {
   'mobilityPlatform.popup.conditioned.fairly': 'Yes, fairly usable',
   'mobilityPlatform.popup.conditioned.no': 'No',
   'mobilityPlatform.popup.conditionNote': 'Maintenance note (Finnish Only)',
+  'mobilityPlatform.popup.attention': 'Attention',
+  'mobilityPlatform.popup.attention.ice.1': 'Sand on ice',
+  'mobilityPlatform.popup.attention.ice.2': 'Water on ice',
+  'mobilityPlatform.popup.attention.ski.1': 'Little snow',
+  'mobilityPlatform.popup.attention.ski.2': 'Icy',
+  'mobilityPlatform.popup.attention.ski.3': 'Sand on the trail',
   'mobilityPlatform.popup.iceTrack.description': 'Description (Finnish only)',
   'mobilityPlatform.popup.unitId': 'Unit ID',
 
