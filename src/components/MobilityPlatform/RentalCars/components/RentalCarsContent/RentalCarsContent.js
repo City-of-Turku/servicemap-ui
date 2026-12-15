@@ -87,7 +87,11 @@ const RentalCarsContent = ({ car }) => {
           src={`https://vehicles-cdn.24rent.fi/${car.id}_medium.jpeg`}
           alt={intl.formatMessage(
             { id: 'mobilityPlatform.content.rentalCars.imageAlt' },
-            { manufacturer: car.vehicleModelData.manufacturer, model: car.vehicleModelData.name },
+            {
+              manufacturer: car.vehicleModelData.manufacturer,
+              model: car.vehicleModelData.name,
+              type: car.vehicleModelData.type,
+            },
           )}
         />
       </div>
@@ -109,6 +113,7 @@ RentalCarsContent.propTypes = {
     vehicleModelData: PropTypes.shape({
       manufacturer: PropTypes.string,
       name: PropTypes.string,
+      type: PropTypes.string,
     }),
     availabilityData: PropTypes.objectOf(PropTypes.bool),
   }),
