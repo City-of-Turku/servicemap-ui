@@ -22,8 +22,7 @@ const EmptyRouteList = ({ route, isLoading }) => {
 
   if (route) {
     return (
-      // Screen readers announce the end of loading, but not the list's instructions on every opening
-      <StyledParagraph role={route.length > 0 ? undefined : 'status'}>
+      <StyledParagraph role="status">
         <Typography
           component="p"
           variant="subtitle2"

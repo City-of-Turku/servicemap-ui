@@ -39,10 +39,13 @@ describe('<CityBikeInfo />', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Reittejä ei löytynyt.');
   });
 
-  it('asks to select a route when there are routes, without announcing it as a status', () => {
-    renderWithProviders(<EmptyRouteList route={[{ name: 'Reitti' }]} isLoading={false} />);
+  it('asks to select a route in the same status region when the routes have loaded', () => {
+    const { rerender } = renderWithProviders(<EmptyRouteList route={[]} isLoading />);
+    const status = screen.getByRole('status');
 
-    expect(screen.getByText(finnishTranslations['mobilityPlatform.menu.routes.info'])).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    rerender(<EmptyRouteList route={[{ name: 'Reitti' }]} isLoading={false} />);
+
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status).toHaveTextContent(finnishTranslations['mobilityPlatform.menu.routes.info']);
   });
 });

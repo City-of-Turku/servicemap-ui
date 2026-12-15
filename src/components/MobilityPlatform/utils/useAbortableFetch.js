@@ -12,6 +12,7 @@ const useAbortableFetch = (fetchData, enabled) => {
     const controller = new AbortController();
     const { signal } = controller;
     if (enabled) {
+      setIsLoaded(false);
       fetchData(setData, signal).then(() => {
         if (!signal.aborted) setIsLoaded(true);
       });
