@@ -14,6 +14,7 @@ const mockProps = {
     vehicleModelData: {
       name: 'Testiauto',
       manufacturer: 'Testimerkki',
+      type: 'van',
     },
     availabilityData: {
       available: true,
@@ -65,6 +66,6 @@ describe('<RentalCarsContent />', () => {
 
     const image = container.querySelector('img');
     expect(image).toBeInTheDocument();
-    expect(image).toHaveAttribute('alt', 'Yhteiskäyttöauto Testimerkki Testiauto');
+    expect(image).toHaveAttribute('alt', 'Pakettiauto Testimerkki Testiauto');
   });
 });

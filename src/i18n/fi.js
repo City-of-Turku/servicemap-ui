@@ -912,7 +912,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.12hours': '12 tuntia',
   'mobilityPlatform.settings.buttons.24hours': '24 tuntia',
   'mobilityPlatform.content.rentalCars.title': 'Yhteiskäyttöauto',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Yhteiskäyttöauto {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Henkilöauto} van {Pakettiauto} other {Yhteiskäyttöauto}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} klo {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Arvioitu saapumisaika',
   'mobilityPlatform.content.time.estimatedDeparture': 'Arvioitu lähtöaika',

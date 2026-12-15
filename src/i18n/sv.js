@@ -921,7 +921,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.24hours': '24 timmar',
   'mobilityPlatform.settings.streetMaintenance.info': 'Visa information från.',
   'mobilityPlatform.content.rentalCars.title': 'Bil för delad användning',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Bil för delad användning {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Personbil} van {Paketbil} other {Bil för delad användning}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} kl. {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Beräknad ankomst',
   'mobilityPlatform.content.time.estimatedDeparture': 'Beräknad avgång',

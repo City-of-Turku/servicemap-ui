@@ -917,7 +917,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.24hours': '24 hours',
   'mobilityPlatform.settings.streetMaintenance.info': 'Select from time period to show information.',
   'mobilityPlatform.content.rentalCars.title': 'Shared use car',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Shared use car {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Car} van {Van} other {Shared use car}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} at {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Estimated arrival',
   'mobilityPlatform.content.time.estimatedDeparture': 'Estimated departure',
