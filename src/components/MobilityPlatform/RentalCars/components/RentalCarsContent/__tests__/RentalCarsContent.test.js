@@ -43,6 +43,16 @@ describe('<RentalCarsContent />', () => {
     expect(p[4].textContent).toContain('Sijainti: Testiosoite');
   });
 
+  it('renders car details as a list', () => {
+    const { container } = renderWithProviders(<RentalCarsContent {...mockProps} />);
+
+    const list = container.querySelector('ul[role="list"]');
+    expect(list).toBeInTheDocument();
+    expect(list.querySelectorAll(':scope > li')).toHaveLength(5);
+    expect(list.querySelector('a')).toBeInTheDocument();
+    expect(list.querySelector('img')).toBeNull();
+  });
+
   it('does show link correctly', () => {
     const { container } = renderWithProviders(<RentalCarsContent {...mockProps} />);
 

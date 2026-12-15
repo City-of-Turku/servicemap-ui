@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 import styled from '@emotion/styled';
 import {
-  StyledContainer, StyledHeaderContainer, StyledTextContainer, StyledLinkText,
+  StyledContainer, StyledHeaderContainer, StyledList, StyledListItem, StyledLinkText,
 } from '../../../styled/styled';
 
 const RentalCarsContent = ({ car }) => {
@@ -23,15 +23,15 @@ const RentalCarsContent = ({ car }) => {
   );
 
   const contentText = (messageId, value) => (
-    <StyledTextContainer>
+    <StyledListItem>
       <Typography variant="body2">
         {intl.formatMessage({ id: messageId }, { value })}
       </Typography>
-    </StyledTextContainer>
+    </StyledListItem>
   );
 
   const renderCarInfo = (messageId, manufacturer, model) => (
-    <StyledTextContainer>
+    <StyledListItem>
       <Typography variant="body2">
         {intl.formatMessage({
           id: messageId,
@@ -42,7 +42,7 @@ const RentalCarsContent = ({ car }) => {
         {' '}
         {model}
       </Typography>
-    </StyledTextContainer>
+    </StyledListItem>
   );
 
   const serviceProvider = '24Rent';
@@ -57,29 +57,31 @@ const RentalCarsContent = ({ car }) => {
   return (
     <StyledContainer>
       {titleText('mobilityPlatform.content.rentalCars.title')}
-      {contentText('mobilityPlatform.content.general.provider', serviceProvider)}
-      <StyledLinkContainer>
-        <Link role="link" target="_blank" href={getLink(car.homeLocationData.fullAddress)}>
-          <StyledLinkText variant="body2">
-            {intl.formatMessage({
-              id: 'mobilityPlatform.content.rentalCars.link',
-            })}
-          </StyledLinkText>
-        </Link>
-      </StyledLinkContainer>
-      {renderCarInfo(
-        'mobilityPlatform.content.rentalCars.carInfo',
-        car.vehicleModelData.manufacturer,
-        car.vehicleModelData.name,
-      )}
-      <StyledTextContainer>
-        <Typography variant="body2">
-          {car.availabilityData.available
-            ? intl.formatMessage({ id: 'mobilityPlatform.content.rentalCars.available' })
-            : intl.formatMessage({ id: 'mobilityPlatform.content.rentalCars.reserved' })}
-        </Typography>
-      </StyledTextContainer>
-      {contentText('mobilityPlatform.content.rentalCars.address', car.homeLocationData.fullAddress)}
+      <StyledList>
+        {contentText('mobilityPlatform.content.general.provider', serviceProvider)}
+        <StyledLinkContainer>
+          <Link role="link" target="_blank" href={getLink(car.homeLocationData.fullAddress)}>
+            <StyledLinkText variant="body2">
+              {intl.formatMessage({
+                id: 'mobilityPlatform.content.rentalCars.link',
+              })}
+            </StyledLinkText>
+          </Link>
+        </StyledLinkContainer>
+        {renderCarInfo(
+          'mobilityPlatform.content.rentalCars.carInfo',
+          car.vehicleModelData.manufacturer,
+          car.vehicleModelData.name,
+        )}
+        <StyledListItem>
+          <Typography variant="body2">
+            {car.availabilityData.available
+              ? intl.formatMessage({ id: 'mobilityPlatform.content.rentalCars.available' })
+              : intl.formatMessage({ id: 'mobilityPlatform.content.rentalCars.reserved' })}
+          </Typography>
+        </StyledListItem>
+        {contentText('mobilityPlatform.content.rentalCars.address', car.homeLocationData.fullAddress)}
+      </StyledList>
       <div>
         <img
           src={`https://vehicles-cdn.24rent.fi/${car.id}_medium.jpeg`}
@@ -93,7 +95,7 @@ const RentalCarsContent = ({ car }) => {
   );
 };
 
-const StyledLinkContainer = styled.div(({ theme }) => ({
+const StyledLinkContainer = styled.li(({ theme }) => ({
   marginTop: theme.spacing(0.4),
   width: '55%',
 }));
