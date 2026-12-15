@@ -460,6 +460,12 @@ const translations = {
   'map.button.sidebar.show': 'Show sidebar',
   'map.button.expand': 'Expand',
   'map.button.expand.aria': 'Open map',
+  'map.button.pan.up': 'Move map up',
+  'map.button.pan.down': 'Move map down',
+  'map.button.pan.left': 'Move map left',
+  'map.button.pan.right': 'Move map right',
+  'map.button.zoomIn': 'Zoom in',
+  'map.button.zoomOut': 'Zoom out',
 
   // Print
   'print.alert': 'Use the toolbox printing option',

@@ -463,6 +463,12 @@ const translations = {
   'map.button.sidebar.show': 'Laajenna sivupaneeli',
   'map.button.expand': 'Laajenna',
   'map.button.expand.aria': 'Avaa kartta',
+  'map.button.pan.up': 'Siirrä karttaa ylös',
+  'map.button.pan.down': 'Siirrä karttaa alas',
+  'map.button.pan.left': 'Siirrä karttaa vasemmalle',
+  'map.button.pan.right': 'Siirrä karttaa oikealle',
+  'map.button.zoomIn': 'Lähennä karttaa',
+  'map.button.zoomOut': 'Loitonna karttaa',
 
   // Print
   'print.alert': 'Käytä tulostamiseen työkaluvalikon tulostusta',
