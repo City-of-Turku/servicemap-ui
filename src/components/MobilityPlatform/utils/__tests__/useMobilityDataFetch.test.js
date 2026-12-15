@@ -64,4 +64,22 @@ describe('useMobilityDataFetch', () => {
     expect(signal.aborted).toBe(true);
     expect(screen.getByTestId('state')).toHaveTextContent('not loaded, 0 items');
   });
+
+  it('is not loaded again while refetching after being re-enabled', async () => {
+    const finishFirstFetch = deferredFetch();
+    const { rerender } = render(<Consumer showData />);
+    await finishFirstFetch([]);
+    expect(screen.getByTestId('state')).toHaveTextContent('loaded, 0 items');
+
+    rerender(<Consumer showData={false} />);
+    const finishSecondFetch = deferredFetch();
+    rerender(<Consumer showData />);
+
+    expect(fetchMobilityMapData).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('state')).toHaveTextContent('not loaded, 0 items');
+
+    await finishSecondFetch([]);
+
+    expect(screen.getByTestId('state')).toHaveTextContent('loaded, 0 items');
+  });
 });
