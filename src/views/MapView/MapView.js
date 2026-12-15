@@ -159,7 +159,6 @@ const MapView = (props) => {
     if (!embedded) {
       findUserLocation();
     }
-    // Hide zoom control amd attribution from screen readers
     setTimeout(() => {
       adjustControlElements(embedded);
     }, 1);
@@ -371,7 +370,6 @@ const MapView = (props) => {
                 /* Custom user location map button */
                   <div key="userLocation" className="UserLocation">
                     <ButtonBase
-                      aria-hidden
                       aria-label={userLocationAriaLabel}
                       disabled={!userLocation}
                       className={`${classes.showLocationButton} ${!userLocation ? classes.locationDisabled : ''}`}

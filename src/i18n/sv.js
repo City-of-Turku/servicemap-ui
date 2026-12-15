@@ -464,6 +464,12 @@ const translations = {
   'map.button.sidebar.show': 'Utvidga sidopanelen',
   'map.button.expand': 'Utvidga',
   'map.button.expand.aria': 'Öppna kartan',
+  'map.button.pan.up': 'Flytta kartan uppåt',
+  'map.button.pan.down': 'Flytta kartan nedåt',
+  'map.button.pan.left': 'Flytta kartan åt vänster',
+  'map.button.pan.right': 'Flytta kartan åt höger',
+  'map.button.zoomIn': 'Zooma in kartan',
+  'map.button.zoomOut': 'Zooma ut kartan',
 
   // Print
   'print.alert': 'Använd utskriftsalternativet i verktygsmenyn',
