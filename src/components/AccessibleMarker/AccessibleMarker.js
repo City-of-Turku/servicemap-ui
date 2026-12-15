@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useImperativeHandle } from 'react';
 import { PropTypes } from 'prop-types';
 import useMarkerLabel from './useMarkerLabel';
 import useMarkerPopupState from './useMarkerPopupState';
@@ -8,11 +8,12 @@ import bindMarkerKeyboardActivation from './markerKeyboardActivation';
  * react-leaflet Marker with an accessible name built from the marker type and item name,
  * e.g. "Laskentapiste, Auransilta". Other props are passed to Marker as is.
  */
-const AccessibleMarker = ({
+const AccessibleMarker = React.forwardRef(({
   typeId, name, children, ...markerProps
-}) => {
+}, ref) => {
   const { Marker } = global.rL;
   const { markerRef, label } = useMarkerLabel(typeId, name, markerProps.icon);
+  useImperativeHandle(ref, () => markerRef.current);
   useMarkerPopupState(markerRef, markerProps.icon, React.Children.toArray(children).length > 0);
   useEffect(() => {
     if (!markerRef.current) {
@@ -27,7 +28,9 @@ const AccessibleMarker = ({
       {children}
     </Marker>
   );
-};
+});
+
+AccessibleMarker.displayName = 'AccessibleMarker';
 
 AccessibleMarker.propTypes = {
   /** Translation id of the marker type, used in the accessible name */

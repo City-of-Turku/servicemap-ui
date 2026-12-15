@@ -53,6 +53,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
   // culture routes
   const [showCultureRoutes, setShowCultureRoutes] = useState(false);
   const [cultureRouteId, setCultureRouteId] = useState();
+  const [cultureRouteUnitToShow, setCultureRouteUnitToShow] = useState(null);
 
   // cars and parking
   const [showRentalCars, setShowRentalCars] = useState(false);
@@ -150,6 +151,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // culture routes
     showCultureRoutes,
     cultureRouteId,
+    cultureRouteUnitToShow,
     // cars and parking
     showRentalCars,
     showGasFillingStations,
@@ -237,6 +239,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // culture routes
     setShowCultureRoutes,
     setCultureRouteId,
+    setCultureRouteUnitToShow,
     // cars and parking
     setShowRentalCars,
     setShowGasFillingStations,

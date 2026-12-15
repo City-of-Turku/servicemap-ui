@@ -10,7 +10,15 @@ const FitnessTrails = () => {
   const tealColor = 'rgba(102, 102, 153, 255)';
   const dashPattern = '10 2 7';
 
-  return <Trails selectedTrails={selectedFitnessTrails} color={tealColor} pattern={dashPattern} />;
+  return (
+    <Trails
+      selectedTrails={selectedFitnessTrails}
+      color={tealColor}
+      pattern={dashPattern}
+      descriptionKey="fitnessTrails"
+      titleId="map.content.trail.fitness"
+    />
+  );
 };
 
 export default FitnessTrails;

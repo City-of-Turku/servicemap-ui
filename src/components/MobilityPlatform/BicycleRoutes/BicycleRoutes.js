@@ -1,12 +1,17 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import { useAccessibleMap } from '../../../redux/selectors/settings';
-import { fetchBicycleRoutesGeometry } from '../mobilityPlatformRequests/mobilityPlatformRequests';
+import { fetchBicycleRouteNames, fetchBicycleRoutesGeometry } from '../mobilityPlatformRequests/mobilityPlatformRequests';
+import useLocaleText from '../../../utils/useLocaleText';
+import { formatBicycleRouteLength, getBicycleRouteDescriptionId } from './bicycleRouteUtils';
+import useAbortableFetch from '../utils/useAbortableFetch';
 import {
-  fitPolygonsToBounds, isDataValid, blueOptionsBase, whiteOptionsBase, blackOptionsBase,
+  fitPolygonsToBounds, isDataValid, blueOptionsBase, whiteOptionsBase, blackOptionsBase, getLocalizedName,
 } from '../utils/utils';
 
 const BicycleRoutes = () => {
@@ -41,11 +46,38 @@ const BicycleRoutes = () => {
   const activeBicycleRoute = getActiveRoutes(bicycleRoutes);
   const renderData = isDataValid(showBicycleRoutes, activeBicycleRoute);
 
+  const intl = useIntl();
+  const getLocaleText = useLocaleText();
+
+  const { data: bicycleRouteNetworks } = useAbortableFetch(
+    fetchBicycleRouteNames,
+    !!(openMobilityPlatform && showBicycleRoutes),
+  );
+
+  const getRouteDescription = () => {
+    const route = bicycleRouteNetworks.find(item => item.name_fi === bicycleRouteName);
+    const name = route ? getLocalizedName(route, getLocaleText) : bicycleRouteName;
+    const descriptionId = getBicycleRouteDescriptionId(bicycleRouteName);
+    const details = [
+      route?.length && intl.formatMessage(
+        { id: 'mobilityPlatform.menu.bicycleRoutes.length' },
+        { value: formatBicycleRouteLength(route.length) },
+      ),
+      descriptionId && intl.formatMessage({ id: descriptionId }),
+    ];
+    return {
+      title: intl.formatMessage({ id: 'map.content.bicycleRoute' }, { name }),
+      details: details.filter(Boolean).map(text => ({ text })),
+    };
+  };
+
+  useMapContentDescription('bicycleRoute', renderData ? getRouteDescription() : null);
+
   const map = useMap();
 
   useEffect(() => {
     fitPolygonsToBounds(renderData, activeBicycleRoute, map);
-  }, [showBicycleRoutes, activeBicycleRoute]);
+  }, [showBicycleRoutes, bicycleRouteName, bicycleRoutes]);
 
   return (
     renderData

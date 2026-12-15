@@ -31,6 +31,7 @@ import Util from '../../utils/mapUtility';
 import HideSidebarButton from './components/HideSidebarButton';
 import PanControl from './components/PanControl';
 import AccessibleMapPopups from './components/AccessibleMapPopups';
+import MapContentDescription from './components/MapContentDescription';
 import TransitStops from './components/TransitStops';
 import UserMarker from './components/UserMarker';
 import adjustControlElements from './utils';
@@ -392,7 +393,9 @@ const MapView = (props) => {
           <CoordinateMarker position={getCoordinatesFromUrl()} />
           <EmbeddedActions />
           <AccessibleMapPopups />
-          <MobilityPlatformMapView mapObject={mapObject} />
+          <MapContentDescription>
+            <MobilityPlatformMapView mapObject={mapObject} />
+          </MapContentDescription>
         </MapContainer>
       </>
     );

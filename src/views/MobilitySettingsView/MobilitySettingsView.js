@@ -285,8 +285,10 @@ const MobilitySettingsView = ({ navigator }) => {
     setOpenMobilityPlatform(true);
   }, [setOpenMobilityPlatform]);
 
-  const { sortedCultureRoutes, sortedLocalizedCultureRoutes } = useCultureRouteFetch(openWalkSettings, locale);
-  const { sortedBicycleRoutes } = useBicycleRouteFetch(openBicycleSettings, locale);
+  const {
+    sortedCultureRoutes, sortedLocalizedCultureRoutes, isLoaded: isCultureRoutesLoaded,
+  } = useCultureRouteFetch(openWalkSettings, locale);
+  const { sortedBicycleRoutes, isLoaded: isBicycleRoutesLoaded } = useBicycleRouteFetch(openBicycleSettings, locale);
   const { speedLimitListAsc } = useSpeedLimitZoneFetch(openCarSettings);
   const { parkingChargeZonesSorted } = useParkingChargeZoneFetch(openCarSettings);
   const {
@@ -310,9 +312,12 @@ const MobilitySettingsView = ({ navigator }) => {
     latlon: true,
   };
 
-  const { data: markedTrailsList } = useMobilityDataFetch(optionsPaavoTrails, openWalkSettings);
-  const { data: natureTrailsList } = useMobilityDataFetch(optionsNaturetTrails, openWalkSettings);
-  const { data: fitnessTrailsList } = useMobilityDataFetch(optionsFitnessTrails, openWalkSettings);
+  const { data: markedTrailsList, isLoaded: isMarkedTrailsLoaded } = useMobilityDataFetch(optionsPaavoTrails, openWalkSettings);
+  const { data: natureTrailsList, isLoaded: isNatureTrailsLoaded } = useMobilityDataFetch(optionsNaturetTrails, openWalkSettings);
+  const { data: fitnessTrailsList, isLoaded: isFitnessTrailsLoaded } = useMobilityDataFetch(
+    optionsFitnessTrails,
+    openWalkSettings,
+  );
 
   /** If direct link is used to navigate, open correct content view
    * @param {string} pathname
@@ -1706,11 +1711,11 @@ const MobilitySettingsView = ({ navigator }) => {
     />
   );
 
-  const renderSelectTrailText = (visibilityValue, obj, routeList) => {
+  const renderSelectTrailText = (visibilityValue, obj, routeList, isLoaded) => {
     const isObjValid = Object.keys(obj).length > 0;
     return (
       <StyledBorderBottom isVisible={visibilityValue}>
-        {visibilityValue && !isObjValid ? <EmptyRouteList route={routeList} /> : null}
+        {visibilityValue && !isObjValid ? <EmptyRouteList route={routeList} isLoading={!isLoaded} /> : null}
       </StyledBorderBottom>
     );
   };
@@ -2101,13 +2106,18 @@ const MobilitySettingsView = ({ navigator }) => {
     <>
       {renderSettings(openWalkSettings, walkingControlTypes)}
       <StyledBorderBottom isVisible={openCultureRouteList}>
-        {openCultureRouteList && !cultureRouteId ? <EmptyRouteList route={sortedCultureRoutes} /> : null}
+        {openCultureRouteList && !cultureRouteId ? (
+          <EmptyRouteList
+            route={locale === 'fi' ? sortedCultureRoutes : sortedLocalizedCultureRoutes}
+            isLoading={!isCultureRoutesLoaded}
+          />
+        ) : null}
       </StyledBorderBottom>
       {openCultureRouteList && (locale === 'en' || locale === 'sv')
         ? renderCultureRoutes(sortedLocalizedCultureRoutes)
         : null}
       {openCultureRouteList && locale === 'fi' ? renderCultureRoutes(sortedCultureRoutes) : null}
-      {renderSelectTrailText(openMarkedTrailsList, selectedMarkedTrails, markedTrailsList)}
+      {renderSelectTrailText(openMarkedTrailsList, selectedMarkedTrails, markedTrailsList, isMarkedTrailsLoaded)}
       <TrailList
         openList={openMarkedTrailsList}
         items={markedTrailsSorted}
@@ -2115,7 +2125,7 @@ const MobilitySettingsView = ({ navigator }) => {
         selectedTrails={selectedMarkedTrails}
         setTrailState={setMarkedTrailState}
       />
-      {renderSelectTrailText(openNatureTrailsList, selectedNatureTrails, natureTrailsTkuSorted)}
+      {renderSelectTrailText(openNatureTrailsList, selectedNatureTrails, natureTrailsTkuSorted, isNatureTrailsLoaded)}
       <TrailList
         openList={openNatureTrailsList}
         items={natureTrailsTkuSorted}
@@ -2123,7 +2133,12 @@ const MobilitySettingsView = ({ navigator }) => {
         selectedTrails={selectedNatureTrails}
         setTrailState={setNatureTrailState}
       />
-      {renderSelectTrailText(openFitnessTrailsList, selectedFitnessTrails, fitnessTrailsTkuSorted)}
+      {renderSelectTrailText(
+        openFitnessTrailsList,
+        selectedFitnessTrails,
+        fitnessTrailsTkuSorted,
+        isFitnessTrailsLoaded,
+      )}
       <TrailList
         openList={openFitnessTrailsList}
         items={fitnessTrailsTkuSorted}
@@ -2139,7 +2154,9 @@ const MobilitySettingsView = ({ navigator }) => {
     <>
       {renderSettings(openBicycleSettings, bicycleControlTypes)}
       <StyledBorderBottom isVisible={openBicycleRouteList}>
-        {openBicycleRouteList && !bicycleRouteName ? <EmptyRouteList route={sortedBicycleRoutes} /> : null}
+        {openBicycleRouteList && !bicycleRouteName ? (
+          <EmptyRouteList route={sortedBicycleRoutes} isLoading={!isBicycleRoutesLoaded} />
+        ) : null}
       </StyledBorderBottom>
       {renderBicycleRoutes(sortedBicycleRoutes)}
       {renderInfoTexts(infoTextsCycling)}
