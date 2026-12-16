@@ -1163,6 +1163,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Vecka',
   'mobilityPlatform.airMonitoring.button.month': 'Månad',
   'mobilityPlatform.airMonitoring.button.year': 'År',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Välj tidsperiod som visas',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Räknepunkt',

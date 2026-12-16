@@ -1155,6 +1155,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Viikko',
   'mobilityPlatform.airMonitoring.button.month': 'Kuukausi',
   'mobilityPlatform.airMonitoring.button.year': 'Vuosi',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Valitse näytettävä aikajakso',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Laskentapiste',
