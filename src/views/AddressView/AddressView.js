@@ -169,7 +169,7 @@ const AddressView = (props) => {
   const renderTopBar = () => (
     <>
       <DesktopComponent>
-        {SHOW_MAIN_SEARCH && <SearchBar margin />}
+        {SHOW_MAIN_SEARCH ? <SearchBar margin /> : <div style={{ height: 16 }} />}
         <TitleBar
           sticky
           icon={<AddressIcon className={classes.titleIcon} />}
