@@ -116,6 +116,13 @@ const styles = theme => ({
   },
   locationDisabled: {
     backgroundColor: theme.palette.disabled.strong,
+    cursor: 'default',
+    '&:hover': {
+      backgroundColor: theme.palette.disabled.strong,
+      '& svg': {
+        color: '#fff',
+      },
+    },
   },
   showLocationIcon: {
     color: '#fff',

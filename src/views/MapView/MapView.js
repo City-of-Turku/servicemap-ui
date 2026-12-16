@@ -376,9 +376,9 @@ const MapView = (props) => {
                     <ButtonBase
                       aria-label={userLocationAriaLabel}
                       aria-describedby={userLocationUnavailableText ? 'user-location-unavailable' : undefined}
-                      disabled={!userLocation}
+                      aria-disabled={!userLocation}
                       className={`${classes.showLocationButton} ${!userLocation ? classes.locationDisabled : ''}`}
-                      onClick={() => focusOnUser()}
+                      onClick={userLocation ? () => focusOnUser() : undefined}
                       focusVisibleClassName={classes.locationButtonFocus}
                     >
                       {userLocation
