@@ -1153,6 +1153,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Week',
   'mobilityPlatform.airMonitoring.button.month': 'Month',
   'mobilityPlatform.airMonitoring.button.year': 'Year',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Select the time period shown',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Counting point',
