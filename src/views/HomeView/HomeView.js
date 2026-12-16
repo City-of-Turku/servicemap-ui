@@ -63,9 +63,9 @@ const HomeView = (props) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingTop: SHOW_MAIN_SEARCH ? 0 : 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {SHOW_MAIN_SEARCH && <SearchBar hideBackButton header />}
-      <SettingsComponent />
+      <SettingsComponent variant={SHOW_MAIN_SEARCH ? undefined : 'paddingTopSettings'} />
       {renderNavigationOptions()}
     </div>
   );

@@ -2,6 +2,11 @@ export default theme => ({
   addressIcon: {
     fontSize: '2.25rem',
   },
+  hiddenSearchSpacing: {
+    background: theme.palette.primary.main,
+    height: theme.spacing(2),
+    marginBottom: 4,
+  },
   topArea: {
     backgroundColor: '#fff',
     textAlign: 'left',
