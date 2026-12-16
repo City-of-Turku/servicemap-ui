@@ -37,7 +37,9 @@ import {
   formatMonths,
   formatWeekStart,
   getChartDescription,
+  getStationDisplayName,
 } from '../../utils';
+import useLocaleText from '../../../../utils/useLocaleText';
 import {
   StyledChartContainer,
   StyledContentHeader,
@@ -80,6 +82,7 @@ const EcoCounterContent = ({ station }) => {
   const [activeStep, setActiveStep] = useState(0);
 
   const intl = useIntl();
+  const getLocaleText = useLocaleText();
   const { showTrafficCounter, lastPickedTrafficCounterFilter } =
     useMobilityPlatformContext();
 
@@ -87,7 +90,6 @@ const EcoCounterContent = ({ station }) => {
   const isNarrow = useMobileStatus();
 
   const stationId = station?.id;
-  const stationName = station?.name;
   const stationSource = station?.csv_data_source;
   const dataFrom = station?.data_from_date;
   const dataUntil = station?.data_until_date;
@@ -590,21 +592,7 @@ const EcoCounterContent = ({ station }) => {
     ecoCounterMultipleYears,
   ]);
 
-  /**
-   * Fix incorrect spelling of Teatteriranta.
-   * Otherwise return input as is.
-   * @param {*string} input
-   * @returns {*string}
-   */
-  const renderStationName = (input) => {
-    if (input === 'Teatteri ranta') {
-      return 'Teatteriranta';
-    }
-    return input;
-  };
-
-  const displayedStationName =
-    stationSource === 'TR' ? 'Telraam' : renderStationName(stationName);
+  const displayedStationName = getLocaleText(getStationDisplayName(station));
 
   const userTypeMessageIds = {
     walking: 'ecocounter.walk',
@@ -705,6 +693,9 @@ EcoCounterContent.propTypes = {
   station: PropTypes.shape({
     id: PropTypes.number,
     name: PropTypes.string,
+    name_fi: PropTypes.string,
+    name_sv: PropTypes.string,
+    name_en: PropTypes.string,
     csv_data_source: PropTypes.string,
     sensor_types: PropTypes.arrayOf(PropTypes.string),
     data_from_date: PropTypes.string,

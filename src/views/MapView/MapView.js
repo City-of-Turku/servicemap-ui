@@ -79,6 +79,7 @@ const MapView = (props) => {
     navigator,
     findUserLocation,
     userLocation,
+    userLocationAllowed,
     locale,
     measuringMode,
     toggleSidebar,
@@ -259,7 +260,10 @@ const MapView = (props) => {
     } else if (districtViewFetching) {
       showLoadingReducer = districtUnitsFetch;
     }
-    const userLocationAriaLabel = intl.formatMessage({ id: !userLocation ? 'location.notAllowed' : 'location.center' });
+    const userLocationAriaLabel = intl.formatMessage({ id: 'location.center' });
+    const userLocationUnavailableText = !userLocation
+      ? intl.formatMessage({ id: userLocationAllowed ? 'location.notFound' : 'location.notAllowed' })
+      : null;
     const eventSearch = parseSearchParams(location.search).events;
     const defaultBounds = parseSearchParams(location.search).bbox;
 
@@ -371,6 +375,7 @@ const MapView = (props) => {
                   <div key="userLocation" className="UserLocation">
                     <ButtonBase
                       aria-label={userLocationAriaLabel}
+                      aria-describedby={userLocationUnavailableText ? 'user-location-unavailable' : undefined}
                       disabled={!userLocation}
                       className={`${classes.showLocationButton} ${!userLocation ? classes.locationDisabled : ''}`}
                       onClick={() => focusOnUser()}
@@ -381,6 +386,9 @@ const MapView = (props) => {
                         : <LocationDisabled className={classes.showLocationIcon} />
                   }
                     </ButtonBase>
+                    {userLocationUnavailableText && (
+                      <span id="user-location-unavailable" hidden>{userLocationUnavailableText}</span>
+                    )}
                   </div>
                 ) : null}
 
@@ -420,6 +428,7 @@ MapView.propTypes = {
   settings: PropTypes.objectOf(PropTypes.any).isRequired,
   unitsLoading: PropTypes.bool,
   userLocation: PropTypes.objectOf(PropTypes.any),
+  userLocationAllowed: PropTypes.bool,
   locale: PropTypes.string.isRequired,
   measuringMode: PropTypes.bool.isRequired,
   toggleSidebar: PropTypes.func,
@@ -437,5 +446,6 @@ MapView.defaultProps = {
   toggleSidebar: null,
   sidebarHidden: false,
   userLocation: null,
+  userLocationAllowed: false,
   disableInteraction: false,
 };

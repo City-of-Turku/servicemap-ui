@@ -7,6 +7,7 @@ import ecoCounterIconBw from 'servicemap-ui-turku/assets/icons/contrast/icons-ic
 import { useAccessibleMap } from '../../../redux/selectors/settings';
 import { createIcon } from '../../MobilityPlatform/utils/utils';
 import AccessibleMarker from '../../AccessibleMarker';
+import { getStationDisplayName } from '../utils';
 
 const CounterMarkers = ({ counterStation, children }) => {
   const useContrast = useSelector(useAccessibleMap);
@@ -19,11 +20,7 @@ const CounterMarkers = ({ counterStation, children }) => {
   return (
     <AccessibleMarker
       typeId="mobilityPlatform.marker.trafficCounter"
-      name={{
-        fi: counterStation.name_fi || counterStation.name,
-        sv: counterStation.name_sv,
-        en: counterStation.name_en,
-      }}
+      name={getStationDisplayName(counterStation)}
       icon={customIcon}
       position={[counterStation.lat, counterStation.lon]}
     >
@@ -59,6 +56,7 @@ CounterMarkers.propTypes = {
     name_fi: PropTypes.string,
     name_sv: PropTypes.string,
     name_en: PropTypes.string,
+    csv_data_source: PropTypes.string,
     lat: PropTypes.number,
     lon: PropTypes.number,
   }),
