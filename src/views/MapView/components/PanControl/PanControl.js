@@ -8,7 +8,7 @@ import {
   Remove,
 } from '@mui/icons-material';
 import PropTypes from 'prop-types';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import isClient from '../../../../utils';
@@ -18,9 +18,23 @@ const embedded = isEmbed();
 
 const panOffset = 100;
 
+const isAtMaxZoom = map => map.getZoom() >= map.getMaxZoom();
+const isAtMinZoom = map => map.getZoom() <= map.getMinZoom();
+
 const PanControl = ({ classes }) => {
   const map = useMap();
   const intl = useIntl();
+
+  const [zoomLimits, setZoomLimits] = useState({ atMax: false, atMin: false });
+
+  useEffect(() => {
+    if (!map) return undefined;
+    const updateZoomLimits = () => setZoomLimits({ atMax: isAtMaxZoom(map), atMin: isAtMinZoom(map) });
+    updateZoomLimits();
+    map.on('zoomend zoomlevelschange', updateZoomLimits);
+    return () => map.off('zoomend zoomlevelschange', updateZoomLimits);
+  }, [map]);
+
   // Button callback function
   const callback = useCallback((direction) => {
     if (!map || !direction) return;
@@ -39,10 +53,10 @@ const PanControl = ({ classes }) => {
         point = new global.L.Point(panOffset, 0);
         break;
       case 'in':
-        map.zoomIn(1);
+        if (!isAtMaxZoom(map)) map.zoomIn(1);
         break;
       case 'out':
-        map.zoomOut(1);
+        if (!isAtMinZoom(map)) map.zoomOut(1);
         break;
       default:
     }
@@ -137,6 +151,7 @@ const PanControl = ({ classes }) => {
       <ButtonBase
         type="button"
         aria-label={intl.formatMessage({ id: 'map.button.zoomIn' })}
+        aria-disabled={zoomLimits.atMax}
         className={`${classes.zoomIn} ${embedded ? classes.embedded : ''} zoomIn `}
         onClick={() => callback('in')}
         onKeyDown={keyboardCallback}
@@ -147,6 +162,7 @@ const PanControl = ({ classes }) => {
       <ButtonBase
         type="button"
         aria-label={intl.formatMessage({ id: 'map.button.zoomOut' })}
+        aria-disabled={zoomLimits.atMin}
         className={`${classes.zoomOut} ${embedded ? classes.embedded : ''} zoomOut`}
         onClick={() => callback('out')}
         onKeyDown={keyboardCallback}
