@@ -152,8 +152,8 @@ const formatStationName = (name, source) => {
   // Telraam station names are only device ids
   if (source === 'TR') return 'Telraam';
   if (!name) return name;
-  // LAM names start with the road number, e.g. 'vt8_Raisio'
-  if (source === 'LC') return name.split('_').slice(1).join(' ');
+  // LAM names usually start with the road number, e.g. 'vt8_Raisio'. Names without it are kept as they are.
+  if (source === 'LC' && /^(?:vt|kt|st|yt)?\d+_/i.test(name)) return name.split('_').slice(1).join(' ');
   // Fix incorrect spelling
   if (name === 'Teatteri ranta') return 'Teatteriranta';
   return name;

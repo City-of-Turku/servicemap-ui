@@ -261,7 +261,7 @@ const MapView = (props) => {
       showLoadingReducer = districtUnitsFetch;
     }
     const userLocationAriaLabel = intl.formatMessage({ id: 'location.center' });
-    const userLocationUnavailableText = !userLocation
+    const userLocationUnavailableText = !userLocation && userLocationAllowed !== null
       ? intl.formatMessage({ id: userLocationAllowed ? 'location.notFound' : 'location.notAllowed' })
       : null;
     const eventSearch = parseSearchParams(location.search).events;
@@ -446,6 +446,6 @@ MapView.defaultProps = {
   toggleSidebar: null,
   sidebarHidden: false,
   userLocation: null,
-  userLocationAllowed: false,
+  userLocationAllowed: null,
   disableInteraction: false,
 };

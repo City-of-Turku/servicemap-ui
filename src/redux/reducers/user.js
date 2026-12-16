@@ -6,7 +6,8 @@ export const initialState = {
   theme: 'default',
   position: {
     coordinates: null,
-    allowed: false,
+    // null until the browser has answered the location request
+    allowed: null,
     addressData: null,
   },
   customPosition: {

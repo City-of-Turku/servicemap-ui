@@ -84,6 +84,14 @@ describe('formatStationName', () => {
 
   it('removes the road number from LAM station names', () => {
     expect(formatStationName('vt1_Kaarina_Kirismäki', 'LC')).toBe('Kaarina Kirismäki');
+    expect(formatStationName('yt1851_Turku_Härkämäki', 'LC')).toBe('Turku Härkämäki');
+  });
+
+  it('keeps LAM station names that have no road number', () => {
+    expect(formatStationName('Reso', 'LC')).toBe('Reso');
+    expect(getStationDisplayName({
+      name: 'vt8_Raisio', name_fi: 'vt8_Raisio', name_sv: 'Reso', name_en: 'vt8_Raisio', csv_data_source: 'LC',
+    })).toEqual({ fi: 'Raisio', sv: 'Reso', en: 'Raisio' });
   });
 
   it('fixes the spelling of Teatteriranta', () => {
