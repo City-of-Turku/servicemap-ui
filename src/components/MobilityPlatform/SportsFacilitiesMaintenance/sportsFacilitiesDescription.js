@@ -1,8 +1,14 @@
 /**
  * Parse services_unit.description JSON for sports maintenance popups.
- * Ski: {"length":"","lights":"","condition_note":string|null}
- * Ice: {"condition_note"|"conditioned_note":string|null,"description":"..."} or legacy plain HTML.
+ * Ski: {"length":"","lights":"","condition_note":string|null,"condition_attention":0-3}
+ * Ice: {"condition_note"|"conditioned_note":string|null,"description":"...","condition_attention":0-2}
+ * or legacy plain HTML. condition_attention 0 / missing / invalid = none.
  */
+
+export function parseConditionAttention(value) {
+  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
 
 export function getTranslatedUnitName(unit, locale) {
   if (!unit) return '';
@@ -31,8 +37,8 @@ export function hasPopupDisplayValue(value) {
 /** Human-readable note; hides API junk like the literal string "null". */
 export function displayableConditionNote(value) {
   if (!hasPopupDisplayValue(value)) return null;
-  const t = String(value).trim();
-  if (/^null$/i.test(t)) return null;
+  const t = String(value).replace(/<attention>[\s\S]*?<\/attention>/gi, '').trim();
+  if (!t || /^null$/i.test(t)) return null;
   return t;
 }
 
@@ -63,7 +69,9 @@ function iceConditionNoteFromObject(o) {
 }
 
 export function parseSkiUnitDescription(descriptionStr) {
-  const empty = { length: '', lights: '', condition_note: null };
+  const empty = {
+    length: '', lights: '', condition_note: null, condition_attention: 0,
+  };
   if (!descriptionStr || !String(descriptionStr).trim()) {
     return empty;
   }
@@ -77,6 +85,7 @@ export function parseSkiUnitDescription(descriptionStr) {
           o.condition_note === undefined || o.condition_note === null
             ? null
             : String(o.condition_note),
+        condition_attention: parseConditionAttention(o.condition_attention),
       };
     }
   } catch (e) {
@@ -86,7 +95,7 @@ export function parseSkiUnitDescription(descriptionStr) {
 }
 
 export function parseIceUnitDescription(descriptionStr) {
-  const empty = { condition_note: null, description: '' };
+  const empty = { condition_note: null, description: '', condition_attention: 0 };
   if (!descriptionStr || !String(descriptionStr).trim()) {
     return empty;
   }
@@ -97,12 +106,13 @@ export function parseIceUnitDescription(descriptionStr) {
       return {
         condition_note: iceConditionNoteFromObject(o),
         description: o.description != null ? String(o.description) : '',
+        condition_attention: parseConditionAttention(o.condition_attention),
       };
     }
   } catch (e) {
     /* legacy HTML stored as plain text */
   }
-  return { condition_note: null, description: raw };
+  return { condition_note: null, description: raw, condition_attention: 0 };
 }
 
 /**
