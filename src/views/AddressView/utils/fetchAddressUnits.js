@@ -14,7 +14,7 @@ const fetchAddressUnits = async (lnglat) => {
   // Pass a no-op onNext to force following all result pages ("next" links),
   // otherwise only the first page (page_size) of units would be returned.
   const units = await unitsFetch(options, null, null, null, () => {});
-  return units;
+  return Array.isArray(units) ? units : [];
 };
 
 export default fetchAddressUnits;

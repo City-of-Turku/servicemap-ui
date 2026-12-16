@@ -111,8 +111,11 @@ const AreaView = ({
       .then(districts => {
         setDistrictAddressData({
           address: selectedAddress,
-          districts,
+          districts: Array.isArray(districts) ? districts : [],
         });
+      })
+      .catch(() => {
+        setDistrictAddressData({ address: selectedAddress, districts: [] });
       });
   };
 
@@ -254,7 +257,10 @@ const AreaView = ({
       // Set address from url paramters
       if (searchParams.lat && searchParams.lng) {
         fetchAddress({ lat: searchParams.lat, lng: searchParams.lng })
-          .then(data => setSelectedAddress(data));
+          .then(data => {
+            if (data) setSelectedAddress(data);
+          })
+          .catch(() => {});
       }
     } else if (!districtData.length) { // Arriving to page first time, without url parameters
       fetchDistricts();

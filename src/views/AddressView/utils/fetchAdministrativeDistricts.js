@@ -44,12 +44,17 @@ const fetchAdministrativeDistricts = async (lnglat) => {
     page: 1,
     page_size: 80,
     type: `${districts.join(',')}`,
-    geometry: true,
+    // Geometry is not needed for the address view lists and makes the response very large
+    geometry: false,
     unit_include: 'name,root_service_nodes,location,street_address,accessibility_shortcoming_count,municipality,address_zip',
   };
   // Pass a no-op onNext to force following all result pages ("next" links),
   // otherwise only the first page (page_size) of districts would be returned.
   const districtData = await districtFetch(options, null, null, null, () => {});
+  // Fetch errors are swallowed by the fetch utility and result in undefined
+  if (!Array.isArray(districtData)) {
+    return [];
+  }
   const data = districtData.reduce((result, item) => {
     const newItem = item;
     const { unit } = newItem;

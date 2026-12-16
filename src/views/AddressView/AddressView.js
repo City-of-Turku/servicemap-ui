@@ -95,7 +95,8 @@ const AddressView = (props) => {
     setAdminDistricts(null);
     // Fetch administrative districts data
     fetchAdministrativeDistricts(lnglat)
-      .then(response => setAdminDistricts(response));
+      .then(response => setAdminDistricts(response))
+      .catch(() => setAdminDistricts([]));
   };
 
   const fetchUnits = (lnglat) => {
@@ -105,7 +106,8 @@ const AddressView = (props) => {
           unit.object_type = 'unit';
         });
         setAddressUnits(units);
-      });
+      })
+      .catch(() => setAddressUnits([]));
   };
 
   const handleAddressData = (address) => {
@@ -134,6 +136,10 @@ const AddressView = (props) => {
         } else {
           setError(intl.formatMessage({ id: 'address.error' }));
         }
+      })
+      .catch(() => {
+        setIsFetching(false);
+        setError(intl.formatMessage({ id: 'address.error' }));
       });
   };
 

@@ -5,6 +5,8 @@ import { APIHandlers } from './constants';
 // MIDDLEWARES
 // *****************
 
+const FETCH_TIMEOUT = 30000;
+
 const responseToJson = response => response.json();
 
 /**
@@ -26,7 +28,7 @@ const handleNext = async (allData, response, onNext, fetchOptions) => {
       onNext(allData, response);
     }
     const newResponse = await fetch(response.meta.next, fetchOptions)
-      .then(responseToJson)
+      .then(fetchHandler)
       .catch((e) => {
         throw new Error(`Error in fetch next: ${e.message}`);
       });
@@ -41,7 +43,7 @@ const handleNext = async (allData, response, onNext, fetchOptions) => {
       onNext(allData, response);
     }
     const newResponse = await fetch(response.next, fetchOptions)
-      .then(responseToJson)
+      .then(fetchHandler)
       .catch((e) => {
         throw new Error(`Error in fetch next: ${e.message}`);
       });
@@ -112,8 +114,27 @@ const handleFetch = async (
   url, options, onSuccess, onError, onNext, handlerKey, abortController,
 ) => {
   const optionsAsString = options ? `?${optionsToURLParam(options)}` : '';
-  const signal = abortController ? abortController.signal : null;
-  const fetchOptions = signal ? { signal } : {};
+
+  // Own controller so that a stalled request is always aborted after timeout
+  // instead of leaving the UI loading indefinitely. External aborts are forwarded.
+  const timeoutController = new AbortController();
+  const externalSignal = abortController ? abortController.signal : null;
+  const forwardAbort = () => timeoutController.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      timeoutController.abort();
+    } else {
+      externalSignal.addEventListener('abort', forwardAbort);
+    }
+  }
+  const timeoutId = setTimeout(forwardAbort, FETCH_TIMEOUT);
+  const fetchOptions = { signal: timeoutController.signal };
+  const cleanup = () => {
+    clearTimeout(timeoutId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', forwardAbort);
+    }
+  };
 
   const data = await fetch(`${url}${optionsAsString}`, fetchOptions)
     // Middlewares
@@ -127,21 +148,19 @@ const handleFetch = async (
     })
     // Success handling
     .then(async (res) => {
-      // eslint-disable-next-line no-param-reassign
-      abortController = null;
+      cleanup();
       if (onSuccess) {
         return onSuccess(res); // Success callback
       }
       return res;
     })
     .catch((err) => {
+      cleanup();
       if (err instanceof TypeError) {
         console.warn(`TypeError while fetching data from ${url}${optionsAsString} - Message: ${err.message}`);
       } else {
         console.error(`Error while fetching data from ${url}${optionsAsString} - Message: ${err.message}`);
       }
-      // eslint-disable-next-line no-param-reassign
-      abortController = null;
       if (onError) {
         onError(err); // Error callback
       }

@@ -27,6 +27,8 @@ export default class HttpClient {
 
   timeout;
 
+  pendingRequests = 0;
+
   onError;
 
   onProgressUpdate;
@@ -62,7 +64,7 @@ export default class HttpClient {
     this.createTimeout();
 
     return fetch(query, { signal })
-      .then(response => response.json())
+      .then(this.parseResponse)
       .then(async (response) => {
         const combinedResults = [...results, ...response.results];
         if (this.onProgressUpdate) {
@@ -73,6 +75,13 @@ export default class HttpClient {
         }
         return combinedResults;
       });
+  }
+
+  parseResponse = (response) => {
+    if (response.ok === false) {
+      throw new Error(`Response status ${response.status}`);
+    }
+    return response.json();
   }
 
   handleServiceMapResults = async (response, type) => {
@@ -127,10 +136,12 @@ export default class HttpClient {
   }
 
   handleFetch = async (endpoint, url, options = {}, type) => {
-    if (!this.abortController) {
+    // An aborted controller (e.g. after timeout) can't be reused for new requests
+    if (!this.abortController || this.abortController.signal?.aborted) {
       this.abortController = new AbortController();
     }
     this.status = 'fetching';
+    this.pendingRequests += 1;
 
     const signal = this.abortController?.signal || null;
 
@@ -151,15 +162,20 @@ export default class HttpClient {
     return promise
       .then((response) => {
         if (type === 'post') return response;
-        return response.json();
+        return this.parseResponse(response);
       })
       .then(async (data) => {
         const results = await this.handleResults(data, type);
-        this.clearTimeout();
-        this.status = 'done';
+        this.pendingRequests = Math.max(0, this.pendingRequests - 1);
+        // Keep the timeout running while other concurrent page requests are still pending
+        if (!this.pendingRequests) {
+          this.clearTimeout();
+          this.status = 'done';
+        }
         return results;
       })
       .catch((e) => {
+        this.pendingRequests = 0;
         if (e.name === 'AbortError') {
           this.throwAPIError(`Error ${endpoint} fetch aborted`, e);
         } else {
@@ -230,12 +246,8 @@ export default class HttpClient {
     // Create promises for each search page
     const promises = [];
     for (let i = 1; i <= numberOfPages; i += 1) {
-      options.page = i;
-      const promise = this.getSinglePage(endpoint, options);
-      promises.push(promise.then((results) => {
-        this.clearTimeout();
-        return results;
-      }));
+      const promise = this.getSinglePage(endpoint, { ...options, page: i });
+      promises.push(promise);
     }
 
     const results = await Promise.all(promises);
@@ -270,6 +282,7 @@ export default class HttpClient {
   clearTimeout = () => {
     if (this.timeout) {
       clearTimeout(this.timeout);
+      this.timeout = null;
     }
   }
 

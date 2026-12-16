@@ -125,8 +125,10 @@ const MapView = (props) => {
 
   const navigateToAddress = (latLng) => {
     fetchAddress(latLng).then((data) => {
-      navigator.push('address', getAddressNavigatorParams(data));
-    });
+      if (data) {
+        navigator.push('address', getAddressNavigatorParams(data));
+      }
+    }).catch(() => {});
   };
 
   const getCoordinatesFromUrl = () => {
