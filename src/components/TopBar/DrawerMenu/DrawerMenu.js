@@ -12,6 +12,7 @@ import { changeTheme } from '../../../redux/actions/user';
 import openA11yLink from '../util';
 import { getLocale } from '../../../redux/selectors/locale';
 import config from '../../../../config';
+import { SHOW_SERVICE_LIST } from '../../../utils/featureFlags';
 import NewTabIndicator from '../../NewTabIndicator/NewTabIndicator';
 import { getServiceMapFeedbackUrl } from '../../../utils/feedbackLink';
 
@@ -125,8 +126,12 @@ const DrawerMenu = (props) => {
           'mobilityPlatform',
         )}
         <Divider />
-        {menuMainButton('services', 'home.buttons.services', 'services')}
-        <Divider />
+        {SHOW_SERVICE_LIST && (
+          <>
+            {menuMainButton('services', 'home.buttons.services', 'services')}
+            <Divider />
+          </>
+        )}
 
         {/* Smaller buttons  */}
         {menuSecondaryButton(

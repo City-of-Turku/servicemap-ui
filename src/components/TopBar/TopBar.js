@@ -23,6 +23,7 @@ import MobileNavButton from './MobileNavButton/MobileNavButton';
 import LanguageMenuComponent from './LanguageMenu/LanguageMenuComponent';
 import openA11yLink from './util';
 import config from '../../../config';
+import { SHOW_SERVICE_LIST } from '../../utils/featureFlags';
 import NewTabIndicator from '../NewTabIndicator/NewTabIndicator';
 import { getServiceMapFeedbackUrl } from '../../utils/feedbackLink';
 
@@ -248,7 +249,7 @@ const TopBar = (props) => {
                         <div className={classes.navigationButtonsContainer}>
                           {navigationButton('general.frontPage', () => handleNavigation('home'), currentPage === 'home', 'HomePage')}
                           {navigationButton('general.pageLink.area', () => handleNavigation('area'), currentPage === 'area', 'AreaPage')}
-                          {navigationButton('services', () => handleNavigation('services'), currentPage === 'services', 'ServicePage')}
+                          {SHOW_SERVICE_LIST && navigationButton('services', () => handleNavigation('services'), currentPage === 'services', 'ServicePage')}
                         </div>
                       ) : (
                         <>
