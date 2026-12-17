@@ -14,66 +14,71 @@ exports[`<RentalCarsContent /> should work 1`] = `
         Yhteiskäyttöauto
       </h3>
     </div>
-    <div
-      class="css-1fhgjcy"
+    <ul
+      class="css-1iruc8t"
+      role="list"
     >
-      <p
-        class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
-      >
-        Palveluntarjoaja: 24Rent
-      </p>
-    </div>
-    <div
-      class="css-1rfiv2g"
-    >
-      <a
-        class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-b1yg0p-MuiTypography-root-MuiLink-root"
-        href="https://www.24rent.fi/#/?city=Testiosoite"
-        role="link"
-        target="_blank"
+      <li
+        class="css-1fhgjcy"
       >
         <p
-          class="MuiTypography-root MuiTypography-body2 css-77qfvr-MuiTypography-root"
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
         >
-          https://www.24rent.fi
+          Palveluntarjoaja: 24Rent
         </p>
-      </a>
-    </div>
-    <div
-      class="css-1fhgjcy"
-    >
-      <p
-        class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+      </li>
+      <li
+        class="css-1rfiv2g"
       >
-        Auton tiedot
-        :
-         
-        Testimerkki
-         
-        Testiauto
-      </p>
-    </div>
-    <div
-      class="css-1fhgjcy"
-    >
-      <p
-        class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        <a
+          class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-b1yg0p-MuiTypography-root-MuiLink-root"
+          href="https://www.24rent.fi/#/?city=Testiosoite"
+          role="link"
+          target="_blank"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-77qfvr-MuiTypography-root"
+          >
+            https://www.24rent.fi
+          </p>
+        </a>
+      </li>
+      <li
+        class="css-1fhgjcy"
       >
-        Vapaa auto
-      </p>
-    </div>
-    <div
-      class="css-1fhgjcy"
-    >
-      <p
-        class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        <p
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        >
+          Auton tiedot
+          :
+           
+          Testimerkki
+           
+          Testiauto
+        </p>
+      </li>
+      <li
+        class="css-1fhgjcy"
       >
-        Sijainti: Testiosoite
-      </p>
-    </div>
+        <p
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        >
+          Vapaa auto
+        </p>
+      </li>
+      <li
+        class="css-1fhgjcy"
+      >
+        <p
+          class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+        >
+          Sijainti: Testiosoite
+        </p>
+      </li>
+    </ul>
     <div>
       <img
-        alt="Yhteiskäyttöauto Testimerkki Testiauto"
+        alt="Pakettiauto Testimerkki Testiauto"
         src="https://vehicles-cdn.24rent.fi/undefined_medium.jpeg"
       />
     </div>

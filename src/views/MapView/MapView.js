@@ -79,6 +79,7 @@ const MapView = (props) => {
     navigator,
     findUserLocation,
     userLocation,
+    userLocationAllowed,
     locale,
     measuringMode,
     toggleSidebar,
@@ -159,7 +160,6 @@ const MapView = (props) => {
     if (!embedded) {
       findUserLocation();
     }
-    // Hide zoom control amd attribution from screen readers
     setTimeout(() => {
       adjustControlElements(embedded);
     }, 1);
@@ -260,7 +260,10 @@ const MapView = (props) => {
     } else if (districtViewFetching) {
       showLoadingReducer = districtUnitsFetch;
     }
-    const userLocationAriaLabel = intl.formatMessage({ id: !userLocation ? 'location.notAllowed' : 'location.center' });
+    const userLocationAriaLabel = intl.formatMessage({ id: 'location.center' });
+    const userLocationUnavailableText = !userLocation && userLocationAllowed !== null
+      ? intl.formatMessage({ id: userLocationAllowed ? 'location.notFound' : 'location.notAllowed' })
+      : null;
     const eventSearch = parseSearchParams(location.search).events;
     const defaultBounds = parseSearchParams(location.search).bbox;
 
@@ -371,11 +374,11 @@ const MapView = (props) => {
                 /* Custom user location map button */
                   <div key="userLocation" className="UserLocation">
                     <ButtonBase
-                      aria-hidden
                       aria-label={userLocationAriaLabel}
-                      disabled={!userLocation}
+                      aria-describedby={userLocationUnavailableText ? 'user-location-unavailable' : undefined}
+                      aria-disabled={!userLocation}
                       className={`${classes.showLocationButton} ${!userLocation ? classes.locationDisabled : ''}`}
-                      onClick={() => focusOnUser()}
+                      onClick={userLocation ? () => focusOnUser() : undefined}
                       focusVisibleClassName={classes.locationButtonFocus}
                     >
                       {userLocation
@@ -383,6 +386,9 @@ const MapView = (props) => {
                         : <LocationDisabled className={classes.showLocationIcon} />
                   }
                     </ButtonBase>
+                    {userLocationUnavailableText && (
+                      <span id="user-location-unavailable" hidden>{userLocationUnavailableText}</span>
+                    )}
                   </div>
                 ) : null}
 
@@ -422,6 +428,7 @@ MapView.propTypes = {
   settings: PropTypes.objectOf(PropTypes.any).isRequired,
   unitsLoading: PropTypes.bool,
   userLocation: PropTypes.objectOf(PropTypes.any),
+  userLocationAllowed: PropTypes.bool,
   locale: PropTypes.string.isRequired,
   measuringMode: PropTypes.bool.isRequired,
   toggleSidebar: PropTypes.func,
@@ -439,5 +446,6 @@ MapView.defaultProps = {
   toggleSidebar: null,
   sidebarHidden: false,
   userLocation: null,
+  userLocationAllowed: null,
   disableInteraction: false,
 };

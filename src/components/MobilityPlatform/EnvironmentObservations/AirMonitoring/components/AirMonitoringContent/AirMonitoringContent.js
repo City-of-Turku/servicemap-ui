@@ -4,7 +4,7 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import {
-  Box, ButtonBase, Card, Container, Typography,
+  Box, Card, Container, Typography,
 } from '@mui/material';
 import styled from '@emotion/styled';
 import {
@@ -13,7 +13,10 @@ import {
 import { fetchObservationDatas } from '../../../EnvironmentDataAPI/EnvironmentDataAPI';
 import { formatDates, formatMonths } from '../../../../../EcoCounter/utils';
 import DatePickerDialog from '../../../../../DatePickerDialog';
-import { StyledPopupInner, StyledContentHeader } from '../../../../styled/styled';
+import { StyledTimeStepChoices } from '../../../../../EcoCounter/styled/styled';
+import {
+  StyledPopupInner, StyledContentHeader, StyledList, StyledListItem,
+} from '../../../../styled/styled';
 
 const AirMonitoringContent = ({ intl, station }) => {
   const [airQualityDays, setAirQualityDays] = useState([]);
@@ -21,7 +24,6 @@ const AirMonitoringContent = ({ intl, station }) => {
   const [airQualityMonths, setAirQualityMonths] = useState([]);
   const [airQualityYears, setAirQualityYears] = useState([]);
   const [currentTime, setCurrentTime] = useState('day');
-  const [activeStep, setActiveStep] = useState(0);
   const [selectedDate, setSelectedDate] = useState(startOfMonth(new Date()));
 
   const stationId = station.id;
@@ -195,33 +197,6 @@ const AirMonitoringContent = ({ intl, station }) => {
     </StyledTextContainer>
   );
 
-  /**
-   * Set current step and active button index
-   * @param {*number} index
-   * @param {*date} timeValue
-   */
-  const setStepState = (index, timeValue) => {
-    setActiveStep(index);
-    setCurrentTime(timeValue);
-  };
-
-  /**
-   * Set active step into state
-   * @param {*string} title
-   * @param {*number} index
-   */
-  const handleClick = (title, index) => {
-    if (title === 'day') {
-      setStepState(index, 'day');
-    } else if (title === 'week') {
-      setStepState(index, 'week');
-    } else if (title === 'month') {
-      setStepState(index, 'month');
-    } else if (title === 'year') {
-      setStepState(index, 'year');
-    }
-  };
-
   const setRenderData = () => {
     if (currentTime === 'day') {
       return airQualityDays;
@@ -306,9 +281,9 @@ const AirMonitoringContent = ({ intl, station }) => {
   };
 
   const renderAirQuality = measurement => (
-    <div>
+    <>
       <StyledTextContainer>
-        <Typography key={measurement.id} variant="body2" component="p">
+        <Typography variant="body2" component="p">
           {`${intl.formatMessage({ id: getParameterText(measurement.parameter) })}: ${renderFixedDecimals(
             measurement.value,
           )}`}
@@ -322,12 +297,12 @@ const AirMonitoringContent = ({ intl, station }) => {
         </StyledTextContainer>
         <StyledColorBox sx={{ bgcolor: getColorValues(measurement.value) }} />
       </StyledFlexContainer>
-    </div>
+    </>
   );
 
   const renderConcentrations = measurement => (
     <StyledTextContainer>
-      <Typography key={measurement.id} variant="body2" component="p">
+      <Typography variant="body2" component="p">
         {`${intl.formatMessage({ id: getParameterText(measurement.parameter) })}: ${renderFixedDecimals(measurement.value, true)}`}
       </Typography>
     </StyledTextContainer>
@@ -343,15 +318,15 @@ const AirMonitoringContent = ({ intl, station }) => {
               {formatDate(item)}
             </Typography>
           </StyledTextContainer>
-          <div>
+          <StyledList>
             {item?.measurements?.map(measurement => (
-              <div key={`${measurement.parameter}${measurement.value}`}>
+              <StyledMeasurementItem key={`${measurement.parameter}${measurement.value}`}>
                 {measurement.parameter === 'AQINDEX_PT1H_avg'
                   ? renderAirQuality(measurement)
                   : renderConcentrations(measurement)}
-              </div>
+              </StyledMeasurementItem>
             ))}
-          </div>
+          </StyledList>
         </StyledBox>
       </Card>
     ));
@@ -374,25 +349,20 @@ const AirMonitoringContent = ({ intl, station }) => {
       </StyledContentHeader>
       <StyledParameterTitle>{renderParameterTypeText()}</StyledParameterTitle>
       <StyledContainer>{renderData()}</StyledContainer>
-      <div>
-        <StyledDateSteps>
-          {buttonSteps?.map((timing, i) => (
-            <StyledButtonBase
-              key={timing.step.type}
-              type="button"
-              sx={{
-                backgroundColor: i === activeStep ? 'rgba(7, 44, 115, 255)' : '#fff',
-                color: i === activeStep ? '#fff' : '#000',
-              }}
-              onClick={() => handleClick(timing.step.type, i)}
-            >
-              <Typography variant="body2" sx={{ fontSize: '0.75rem' }}>
-                {timing.step.text}
-              </Typography>
-            </StyledButtonBase>
-          ))}
-        </StyledDateSteps>
-      </div>
+      <StyledTimeStepChoices
+        type="radio"
+        name={`air-monitoring-${stationId}-time-step`}
+        legend={intl.formatMessage({ id: 'mobilityPlatform.airMonitoring.timeStepGroup' })}
+        options={buttonSteps.map(({ step }) => ({
+          value: step.type,
+          label: step.text,
+        }))}
+        isSelected={type => type === currentTime}
+        onChange={setCurrentTime}
+        renderOption={({ label }) => (
+          <span className="choice-face">{label}</span>
+        )}
+      />
     </StyledPopupInner>
   );
 };
@@ -402,14 +372,6 @@ const StyledDateContainer = styled.div(() => ({
   flexDirection: 'row',
   alignItems: 'center',
   maxWidth: '32%',
-}));
-
-const StyledButtonBase = styled(ButtonBase)(({ theme }) => ({
-  border: '1px solid gray',
-  borderRadius: '5px',
-  cursor: 'pointer',
-  marginRight: theme.spacing(1.5),
-  padding: `${theme.spacing(0.5)} ${theme.spacing(1)}`,
 }));
 
 const StyledHeaderText = styled(Typography)(({ theme }) => ({
@@ -435,17 +397,13 @@ const StyledParameterTitle = styled.div(({ theme }) => ({
   marginBottom: theme.spacing(1),
 }));
 
-const StyledDateSteps = styled.div(() => ({
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-evenly',
-  alignItems: 'center',
-  padding: '1rem 0',
-}));
-
 const StyledContainer = styled(Container)(({ theme }) => ({
   paddingLeft: theme.spacing(1.5),
   paddingRight: theme.spacing(1.5),
+}));
+
+const StyledMeasurementItem = styled(StyledListItem)(() => ({
+  marginTop: 0,
 }));
 
 const StyledFlexContainer = styled.div(() => ({

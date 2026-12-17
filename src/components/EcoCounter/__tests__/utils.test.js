@@ -1,7 +1,9 @@
 import { createIntl } from 'react-intl';
 import finnish from '../../../i18n/fi';
 import english from '../../../i18n/en';
-import { formatWeekStart, getChartDescription, getChartPeriodText } from '../utils';
+import {
+  formatStationName, formatWeekStart, getChartDescription, getChartPeriodText, getStationDisplayName,
+} from '../utils';
 
 const intlFi = createIntl({ locale: 'fi', messages: finnish });
 const intlEn = createIntl({ locale: 'en', messages: english });
@@ -72,5 +74,44 @@ describe('formatWeekStart', () => {
     // 1 January 2026 is a Thursday, ISO week 1 starts on 29 December 2025
     expect(formatWeekStart(2026, 1)).toBe('01.01');
     expect(formatWeekStart(2026, 2)).toBe('05.01');
+  });
+});
+
+describe('formatStationName', () => {
+  it('shows Telraam stations as Telraam instead of the device id', () => {
+    expect(formatStationName('350457790598039', 'TR')).toBe('Telraam');
+  });
+
+  it('removes the road number from LAM station names', () => {
+    expect(formatStationName('vt1_Kaarina_Kirismäki', 'LC')).toBe('Kaarina Kirismäki');
+    expect(formatStationName('yt1851_Turku_Härkämäki', 'LC')).toBe('Turku Härkämäki');
+  });
+
+  it('keeps LAM station names that have no road number', () => {
+    expect(formatStationName('Reso', 'LC')).toBe('Reso');
+    expect(getStationDisplayName({
+      name: 'vt8_Raisio', name_fi: 'vt8_Raisio', name_sv: 'Reso', name_en: 'vt8_Raisio', csv_data_source: 'LC',
+    })).toEqual({ fi: 'Raisio', sv: 'Reso', en: 'Raisio' });
+  });
+
+  it('fixes the spelling of Teatteriranta', () => {
+    expect(formatStationName('Teatteri ranta', 'EC')).toBe('Teatteriranta');
+  });
+
+  it('keeps other names as they are', () => {
+    expect(formatStationName('Citix_3D Aurasilta', 'EC')).toBe('Citix_3D Aurasilta');
+    expect(formatStationName(null, 'EC')).toBe(null);
+  });
+});
+
+describe('getStationDisplayName', () => {
+  it('gives the displayed name in each language', () => {
+    expect(getStationDisplayName({
+      name: 'Martinsilta', name_fi: 'Martinsilta', name_sv: 'Martinsbron', name_en: 'Martinsilta', csv_data_source: 'TC',
+    })).toEqual({ fi: 'Martinsilta', sv: 'Martinsbron', en: 'Martinsilta' });
+  });
+
+  it('uses the plain name when there is no Finnish name', () => {
+    expect(getStationDisplayName({ name: 'Teatteri ranta', csv_data_source: 'EC' }).fi).toBe('Teatteriranta');
   });
 });

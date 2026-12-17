@@ -36,8 +36,36 @@ describe('<ChoiceGroup />', () => {
   it('associates each label with its input through for and id', () => {
     const { container } = renderGroup();
     const radio = screen.getByRole('radio', { name: 'Tunnit' });
-    expect(radio).toHaveAttribute('id', 'test-steps-hour');
-    expect(container.querySelector('label[for="test-steps-hour"]')).toContainElement(radio);
+    expect(radio.id).toMatch(/^test-steps-.+-hour$/);
+    expect(container.querySelector(`label[for="${radio.id}"]`)).toContainElement(radio);
+  });
+
+  it('keeps groups with the same name separate', () => {
+    renderWithProviders(
+      <>
+        <ChoiceGroup
+          type="radio"
+          name="test-steps"
+          legend="Ryhmä 1"
+          options={options}
+          isSelected={() => false}
+          onChange={() => {}}
+          renderOption={option => <span>{option.label}</span>}
+        />
+        <ChoiceGroup
+          type="radio"
+          name="test-steps"
+          legend="Ryhmä 2"
+          options={options}
+          isSelected={() => false}
+          onChange={() => {}}
+          renderOption={option => <span>{option.label}</span>}
+        />
+      </>,
+    );
+    const [first, second] = screen.getAllByRole('radio', { name: 'Tunnit' });
+    expect(first.id).not.toBe(second.id);
+    expect(first.name).not.toBe(second.name);
   });
 
   it('reports the chosen value', () => {

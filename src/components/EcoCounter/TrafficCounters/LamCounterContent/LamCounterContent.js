@@ -32,7 +32,9 @@ import {
   formatMonths,
   formatWeekStart,
   getChartDescription,
+  getStationDisplayName,
 } from '../../utils';
+import useLocaleText from '../../../../utils/useLocaleText';
 import LineChart from '../../LineChart';
 import DatePickerDialog from '../../../DatePickerDialog';
 import CounterActiveText from '../CounterActiveText';
@@ -62,13 +64,12 @@ const LamCounterContent = ({ station }) => {
   const [activeStep, setActiveStep] = useState(0);
 
   const intl = useIntl();
+  const getLocaleText = useLocaleText();
 
   const useMobileStatus = () => useMediaQuery('(max-width:768px)');
   const isNarrow = useMobileStatus();
 
   const stationId = station?.id;
-  const stationName = station?.name;
-  const stationSource = station?.csv_data_source;
   const userTypes = station?.sensor_types;
   const dataFrom = station?.data_from_date;
   const dataUntil = station?.data_until_date;
@@ -410,15 +411,7 @@ const LamCounterContent = ({ station }) => {
     lamCounterMultipleYears,
   ]);
 
-  /**
-   * Split name into array of words and remove special characters (_) and first index (for example 'vt1').
-   * @param {string} name for example vt1_Kupittaa
-   * @returns {string} for example Kupittaa
-   */
-  const formatCounterName = (name) => name?.split('_').splice(1).join(' ');
-
-  const displayedStationName =
-    stationSource === 'LC' ? formatCounterName(stationName) : stationName;
+  const displayedStationName = getLocaleText(getStationDisplayName(station));
 
   const chartDescription = getChartDescription(intl, {
     stationName: displayedStationName,
@@ -523,6 +516,9 @@ LamCounterContent.propTypes = {
   station: PropTypes.shape({
     id: PropTypes.number,
     name: PropTypes.string,
+    name_fi: PropTypes.string,
+    name_sv: PropTypes.string,
+    name_en: PropTypes.string,
     csv_data_source: PropTypes.string,
     sensor_types: PropTypes.arrayOf(PropTypes.string),
     data_from_date: PropTypes.string,

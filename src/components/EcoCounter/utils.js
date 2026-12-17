@@ -141,6 +141,36 @@ const getChartDescription = (intl, { stationName, userTypeText, period }) => (
   [stationName, userTypeText, getChartPeriodText(intl, period)].filter(Boolean).join(', ')
 );
 
+/**
+ * Name of a counter station as it is shown to the user, e.g. 'Teatteriranta'.
+ * Used both in the accessible name of the map marker and in the popup heading, so they match.
+ * @param {string} name station name from the API
+ * @param {string} source csv_data_source of the station, e.g. 'TR' (Telraam), 'LC' (LAM)
+ * @returns {string}
+ */
+const formatStationName = (name, source) => {
+  // Telraam station names are only device ids
+  if (source === 'TR') return 'Telraam';
+  if (!name) return name;
+  // LAM names usually start with the road number, e.g. 'vt8_Raisio'. Names without it are kept as they are.
+  if (source === 'LC' && /^(?:vt|kt|st|yt)?\d+_/i.test(name)) return name.split('_').slice(1).join(' ');
+  // Fix incorrect spelling
+  if (name === 'Teatteri ranta') return 'Teatteriranta';
+  return name;
+};
+
+/**
+ * Displayed names of a counter station in each language, for getLocaleText.
+ * @param {object} station counter station from the API
+ * @returns {{ fi: string, sv: string, en: string }}
+ */
+const getStationDisplayName = station => ({
+  fi: formatStationName(station.name_fi || station.name, station.csv_data_source),
+  sv: formatStationName(station.name_sv, station.csv_data_source),
+  en: formatStationName(station.name_en, station.csv_data_source),
+});
+
 export {
   formatDates, formatFullDates, formatMonths, formatWeekStart, getChartPeriodText, getChartDescription,
+  formatStationName, getStationDisplayName,
 };

@@ -32,6 +32,7 @@ const mapStateToProps = (state) => {
     unitsLoading: serviceUnitsLoading || searchUnitsLoading,
     currentPage: page,
     userLocation,
+    userLocationAllowed: position.allowed,
     hideUserMarker: customPosition.hideMarker,
     settings,
     navigator,

@@ -460,6 +460,12 @@ const translations = {
   'map.button.sidebar.show': 'Show sidebar',
   'map.button.expand': 'Expand',
   'map.button.expand.aria': 'Open map',
+  'map.button.pan.up': 'Move map up',
+  'map.button.pan.down': 'Move map down',
+  'map.button.pan.left': 'Move map left',
+  'map.button.pan.right': 'Move map right',
+  'map.button.zoomIn': 'Zoom in',
+  'map.button.zoomOut': 'Zoom out',
 
   // Print
   'print.alert': 'Use the toolbox printing option',
@@ -911,7 +917,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.24hours': '24 hours',
   'mobilityPlatform.settings.streetMaintenance.info': 'Select from time period to show information.',
   'mobilityPlatform.content.rentalCars.title': 'Shared use car',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Shared use car {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Car} van {Van} other {Shared use car}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} at {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Estimated arrival',
   'mobilityPlatform.content.time.estimatedDeparture': 'Estimated departure',
@@ -1147,6 +1153,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Week',
   'mobilityPlatform.airMonitoring.button.month': 'Month',
   'mobilityPlatform.airMonitoring.button.year': 'Year',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Select the time period shown',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Counting point',

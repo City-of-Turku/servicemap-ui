@@ -464,6 +464,12 @@ const translations = {
   'map.button.sidebar.show': 'Utvidga sidopanelen',
   'map.button.expand': 'Utvidga',
   'map.button.expand.aria': 'Öppna kartan',
+  'map.button.pan.up': 'Flytta kartan uppåt',
+  'map.button.pan.down': 'Flytta kartan nedåt',
+  'map.button.pan.left': 'Flytta kartan åt vänster',
+  'map.button.pan.right': 'Flytta kartan åt höger',
+  'map.button.zoomIn': 'Zooma in kartan',
+  'map.button.zoomOut': 'Zooma ut kartan',
 
   // Print
   'print.alert': 'Använd utskriftsalternativet i verktygsmenyn',
@@ -915,7 +921,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.24hours': '24 timmar',
   'mobilityPlatform.settings.streetMaintenance.info': 'Visa information från.',
   'mobilityPlatform.content.rentalCars.title': 'Bil för delad användning',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Bil för delad användning {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Personbil} van {Paketbil} other {Bil för delad användning}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} kl. {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Beräknad ankomst',
   'mobilityPlatform.content.time.estimatedDeparture': 'Beräknad avgång',
@@ -1150,6 +1156,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Vecka',
   'mobilityPlatform.airMonitoring.button.month': 'Månad',
   'mobilityPlatform.airMonitoring.button.year': 'År',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Välj tidsperiod som visas',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Räknepunkt',

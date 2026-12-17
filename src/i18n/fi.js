@@ -463,6 +463,12 @@ const translations = {
   'map.button.sidebar.show': 'Laajenna sivupaneeli',
   'map.button.expand': 'Laajenna',
   'map.button.expand.aria': 'Avaa kartta',
+  'map.button.pan.up': 'Siirrä karttaa ylös',
+  'map.button.pan.down': 'Siirrä karttaa alas',
+  'map.button.pan.left': 'Siirrä karttaa vasemmalle',
+  'map.button.pan.right': 'Siirrä karttaa oikealle',
+  'map.button.zoomIn': 'Lähennä karttaa',
+  'map.button.zoomOut': 'Loitonna karttaa',
 
   // Print
   'print.alert': 'Käytä tulostamiseen työkaluvalikon tulostusta',
@@ -906,7 +912,7 @@ const translations = {
   'mobilityPlatform.settings.buttons.12hours': '12 tuntia',
   'mobilityPlatform.settings.buttons.24hours': '24 tuntia',
   'mobilityPlatform.content.rentalCars.title': 'Yhteiskäyttöauto',
-  'mobilityPlatform.content.rentalCars.imageAlt': 'Yhteiskäyttöauto {manufacturer} {model}',
+  'mobilityPlatform.content.rentalCars.imageAlt': '{type, select, car {Henkilöauto} van {Pakettiauto} other {Yhteiskäyttöauto}} {manufacturer} {model}',
   'mobilityPlatform.content.time.dateTime': '{date} klo {time}',
   'mobilityPlatform.content.time.estimatedArrival': 'Arvioitu saapumisaika',
   'mobilityPlatform.content.time.estimatedDeparture': 'Arvioitu lähtöaika',
@@ -1142,6 +1148,7 @@ const translations = {
   'mobilityPlatform.airMonitoring.button.week': 'Viikko',
   'mobilityPlatform.airMonitoring.button.month': 'Kuukausi',
   'mobilityPlatform.airMonitoring.button.year': 'Vuosi',
+  'mobilityPlatform.airMonitoring.timeStepGroup': 'Valitse näytettävä aikajakso',
 
   // Map marker types, used in the accessible names of map markers
   'mobilityPlatform.marker.trafficCounter': 'Laskentapiste',
