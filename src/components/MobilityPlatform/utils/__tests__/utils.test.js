@@ -41,6 +41,15 @@ describe('getPointInArea', () => {
     expect(lat > 0 && lat < 4 && lng > 0 && lng < 4 && !isInHole).toBe(true);
   });
 
+  it('does not return a point on the edge of a hole', () => {
+    const square = [[0, 0], [0, 4], [4, 4], [4, 0]];
+    // The top edge of the hole is on the line halfway up the area
+    const hole = [[1, 1], [1, 3], [2, 3], [2, 1]];
+    const [lat, lng] = getPointInArea([square, hole]);
+    const isInOrOnHole = lat >= 1 && lat <= 2 && lng >= 1 && lng <= 3;
+    expect(lat > 0 && lat < 4 && lng > 0 && lng < 4 && !isInOrOnHole).toBe(true);
+  });
+
   it('returns a point inside an area whose first vertex is not repeated at the end', () => {
     const [lat, lng] = getPointInArea([[60.45, 22.26], [60.45, 22.28], [60.47, 22.26]]);
     expect(lat > 60.45 && lat < 60.47 && lng > 22.26 && lng < 22.28).toBe(true);
