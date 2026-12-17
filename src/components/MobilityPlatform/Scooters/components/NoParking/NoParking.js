@@ -63,6 +63,7 @@ const NoParking = () => {
           item={item}
           useContrast={useContrast}
           pathOptions={pathOptions}
+          typeId="mobilityPlatform.marker.scooterNoParkingArea"
         >
           <TextContent
             titleId="mobilityPlatform.content.scooters.noParkingAreas.title"

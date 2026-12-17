@@ -1,26 +1,33 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import { useAccessibleMap } from '../../../redux/selectors/settings';
 import useMobilityDataFetch from '../utils/useMobilityDataFetch';
+import useAbortableFetch from '../utils/useAbortableFetch';
+import useLocaleText, { useLocaleTextWithLang } from '../../../utils/useLocaleText';
+import { fetchCultureRouteNames } from '../mobilityPlatformRequests/mobilityPlatformRequests';
 import {
-  isDataValid, blueOptionsBase, whiteOptionsBase, blackOptionsBase,
+  isDataValid, blueOptionsBase, whiteOptionsBase, blackOptionsBase, getLocalizedName,
 } from '../utils/utils';
 import CultureRouteUnits from './components/CultureRouteUnits';
+import {
+  cultureRouteUnitOptions,
+  getCultureRouteDescription,
+  getCultureRouteUnits,
+} from './cultureRouteUtils';
 
 const CultureRoutes = () => {
   const optionsGeometry = {
     type_name: 'CultureRouteGeometry',
     page_size: 50,
   };
-  const optionsUnit = {
-    type_name: 'CultureRouteUnit',
-    page_size: 200,
-  };
-
-  const { openMobilityPlatform, showCultureRoutes, cultureRouteId } = useMobilityPlatformContext();
+  const {
+    openMobilityPlatform, showCultureRoutes, cultureRouteId, setCultureRouteUnitToShow,
+  } = useMobilityPlatformContext();
 
   const { Polyline } = global.rL;
 
@@ -31,7 +38,7 @@ const CultureRoutes = () => {
   const blackOptions = blackOptionsBase({ dashArray: '2 10 10 10' });
 
   const { data: cultureRoutesGeometry } = useMobilityDataFetch(optionsGeometry, openMobilityPlatform);
-  const { data: cultureRouteUnits } = useMobilityDataFetch(optionsUnit, openMobilityPlatform);
+  const { data: cultureRouteUnits } = useMobilityDataFetch(cultureRouteUnitOptions, openMobilityPlatform);
 
   const filterRoutes = data => {
     if (data && data.length > 0) {
@@ -51,6 +58,42 @@ const CultureRoutes = () => {
 
   const renderData = isDataValid(showCultureRoutes, activeCultureRoute);
 
+  const intl = useIntl();
+  const getLocaleText = useLocaleText();
+  const getLocaleTextWithLang = useLocaleTextWithLang();
+
+  const { data: cultureRouteGroups } = useAbortableFetch(
+    fetchCultureRouteNames,
+    !!(openMobilityPlatform && showCultureRoutes),
+  );
+
+  const route = cultureRouteGroups.find(item => item.id === cultureRouteId)
+    ?? activeCultureRoute[0]?.mobile_unit_group;
+  const routeStops = getCultureRouteUnits(cultureRouteUnits, cultureRouteId);
+
+  const getRouteDetails = () => {
+    const description = getCultureRouteDescription(route, getLocaleTextWithLang);
+    const stopsText = intl.formatMessage({ id: 'map.content.cultureRoute.stops' }, { count: routeStops.length });
+    return [
+      description.text?.trim() && { text: description.text.trim(), lang: description.lang },
+      routeStops.length > 0 && { text: stopsText },
+    ].filter(Boolean);
+  };
+
+  useMapContentDescription('cultureRoute', renderData && route ? {
+    title: intl.formatMessage({ id: 'map.content.cultureRoute' }, { name: getLocalizedName(route, getLocaleText) }),
+    details: getRouteDetails(),
+    items: routeStops.map(item => {
+      const name = getLocalizedName(item, getLocaleText);
+      return {
+        id: item.id,
+        text: name,
+        actionLabel: intl.formatMessage({ id: 'mobilityPlatform.menu.cultureRoutes.showStop' }, { name }),
+      };
+    }),
+    ordered: true,
+  } : null, setCultureRouteUnitToShow);
+
   const map = useMap();
 
   useEffect(() => {
@@ -61,7 +104,7 @@ const CultureRoutes = () => {
       });
       map.fitBounds([bounds]);
     }
-  }, [showCultureRoutes, activeCultureRoute]);
+  }, [showCultureRoutes, cultureRouteId, cultureRoutesGeometry]);
 
   return (
     <>

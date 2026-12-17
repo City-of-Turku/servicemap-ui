@@ -9,12 +9,15 @@
  * @param {Array} [accumulatedResults]
  * @returns {Promise<Array>}
  */
-const fetchAllPages = async (url, signal, accumulatedResults = []) => {
+const fetchPages = async (url, signal, accumulatedResults, throwOnError) => {
   const response = await fetch(url, { signal });
+  if (throwOnError && !response.ok) {
+    throw new Error(`Fetching ${url} failed with status ${response.status}`);
+  }
   const jsonData = await response.json();
   const combinedResults = [...accumulatedResults, ...(jsonData.results || [])];
   if (jsonData.next) {
-    return fetchAllPages(jsonData.next, signal, combinedResults);
+    return fetchPages(jsonData.next, signal, combinedResults, throwOnError);
   }
   if (typeof jsonData.count === 'number' && jsonData.count !== combinedResults.length) {
     console.warn(`API pagination mismatch for ${url}: expected ${jsonData.count} results, received ${combinedResults.length}`);
@@ -22,4 +25,19 @@ const fetchAllPages = async (url, signal, accumulatedResults = []) => {
   return combinedResults;
 };
 
+const fetchAllPages = async (url, signal, accumulatedResults = []) => fetchPages(
+  url,
+  signal,
+  accumulatedResults,
+  false,
+);
+
+/**
+ * @param {string} url
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Array>}
+ */
+const fetchAllPagesOrThrow = async (url, signal) => fetchPages(url, signal, [], true);
+
+export { fetchAllPagesOrThrow };
 export default fetchAllPages;

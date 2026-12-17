@@ -2,16 +2,18 @@ import { ButtonBase, Typography } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import PropTypes from 'prop-types';
 import React from 'react';
-import { FormattedMessage } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 
 const HideSidebarButton = ({
   classes, sidebarHidden, toggleSidebar,
 }) => {
   const map = useMap();
+  const intl = useIntl();
+  const label = intl.formatMessage({ id: sidebarHidden ? 'map.button.sidebar.show' : 'map.button.sidebar.hide' });
   return (
     <ButtonBase
-      aria-hidden
+      aria-label={label}
       className={`${classes.hideSidebarButton} ${sidebarHidden ? classes.fullLength : ''}`}
       classes={{ focusVisible: classes.keyboardFocus }}
       onClick={() => {
@@ -27,9 +29,7 @@ const HideSidebarButton = ({
           ? <ChevronRight />
           : <ChevronLeft />
       }
-        <Typography>
-          <FormattedMessage id={sidebarHidden ? 'map.button.sidebar.show' : 'map.button.sidebar.hide'} />
-        </Typography>
+        <Typography>{label}</Typography>
       </div>
     </ButtonBase>
   );

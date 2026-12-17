@@ -19,6 +19,7 @@ const MobilityToggleButton = ({
   msgId, checkedValue, onChangeValue, selectionSize, inputProps, ...rest
 }) => {
   const intl = useIntl();
+  const label = intl.formatMessage({ id: msgId });
 
   const switchBorderClass = css({
     border: '1px solid #949494',
@@ -32,26 +33,19 @@ const MobilityToggleButton = ({
         size="small"
         value={checkedValue}
         inputProps={{
+          'aria-label': label,
           ...inputProps,
           role: 'button',
           'aria-setsize': selectionSize ? selectionSize.toString() : null,
           'aria-pressed': checkedValue,
-          'aria-labelledby': msgId,
         }}
         onChange={e => onChangeValue(e)}
         checked={checkedValue}
         {...rest}
       />
       <StyledLabelContainer>
-        <Typography
-          variant="body2"
-          aria-label={intl.formatMessage({
-            id: msgId,
-          })}
-        >
-          {intl.formatMessage({
-            id: msgId,
-          })}
+        <Typography variant="body2">
+          {label}
         </Typography>
       </StyledLabelContainer>
     </StyledSwitchContainer>

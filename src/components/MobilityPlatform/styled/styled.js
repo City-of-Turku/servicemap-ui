@@ -1,3 +1,5 @@
+import React from 'react';
+import PropTypes from 'prop-types';
 import styled from '@emotion/styled';
 import { Typography } from '@mui/material';
 
@@ -37,17 +39,33 @@ const StyledHeaderContainer = styled.div(({ theme }) => ({
   paddingBottom: theme.spacing(0.5),
 }));
 
-const StyledFlexContainer = styled.div(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
+const StyledTextContainer = styled.div(({ theme }) => ({
   marginTop: theme.spacing(0.5),
-  marginBottom: theme.spacing(0.75),
-  width: '93%',
 }));
 
-const StyledTextContainer = styled.div(({ theme }) => ({
+const StyledUnstyledList = styled.ul(() => ({
+  listStyle: 'none',
+  margin: 0,
+  padding: 0,
+}));
+
+const StyledList = ({ children, className }) => (
+  <StyledUnstyledList role="list" className={className}>
+    {children}
+  </StyledUnstyledList>
+);
+
+StyledList.propTypes = {
+  children: PropTypes.node,
+  className: PropTypes.string,
+};
+
+StyledList.defaultProps = {
+  children: null,
+  className: undefined,
+};
+
+const StyledListItem = styled.li(({ theme }) => ({
   marginTop: theme.spacing(0.5),
 }));
 
@@ -70,8 +88,9 @@ export {
   StyledContentHeader,
   StyledContainer,
   StyledHeaderContainer,
-  StyledFlexContainer,
   StyledTextContainer,
+  StyledList,
+  StyledListItem,
   StyledMargin,
   StyledLinkText,
   StyledBoldText,

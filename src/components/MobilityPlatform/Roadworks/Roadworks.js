@@ -1,10 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { useSelector } from 'react-redux';
 import { useMap } from 'react-leaflet';
 import roadworksIcon from 'servicemap-ui-turku/assets/icons/icons-icon_roadworks.svg';
 import roadworksIconBw from 'servicemap-ui-turku/assets/icons/contrast/icons-icon_roadworks-bw.svg';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import {
   createIcon, isDataValid, grayOptionsBase, whiteOptionsBase,
 } from '../utils/utils';
@@ -13,6 +15,7 @@ import config from '../../../../config';
 import useRoadworksDataFetch from '../utils/useRoadworksDataFetch';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import RoadworksContent from './components/RoadworksContent';
+import AccessibleMarker from '../../AccessibleMarker';
 
 const Roadworks = () => {
   const getOptions = typeStr => {
@@ -27,7 +30,7 @@ const Roadworks = () => {
   const { showRoadworks } = useMobilityPlatformContext();
 
   const { icon } = global.L;
-  const { Marker, Polyline, Popup } = global.rL;
+  const { Polyline, Popup } = global.rL;
 
   const map = useMap();
 
@@ -52,11 +55,11 @@ const Roadworks = () => {
 
   /** Separate roadworks of Turku from the rest */
   const roadworksFiltered = roadworksDataFull.reduce((acc, curr) => {
-    const roadWorkDetails = curr?.announcements[0];
+    const roadWorkDetails = curr?.announcements?.[0];
     const selectedCities = config.cities.filter(c => citySettings[c]);
     const cities = checkCitySettings(selectedCities);
     if (
-      cities.includes(roadWorkDetails?.location?.details?.primaryPoint?.municipality.toLowerCase())
+      cities.includes(roadWorkDetails?.location?.details?.primaryPoint?.municipality?.toLowerCase())
     ) {
       acc.push(curr);
     }
@@ -70,7 +73,7 @@ const Roadworks = () => {
    * @returns array
    */
   const filterRoadworksByGeometry = (data, geomType) => data.reduce((acc, curr) => {
-    if (curr?.announcements[0]?.location?.geometry?.includes(geomType)) {
+    if (curr?.announcements?.[0]?.location?.geometry?.includes(geomType)) {
       acc.push(curr);
     }
     return acc;
@@ -150,11 +153,28 @@ const Roadworks = () => {
   const areLinesValid = isDataValid(showRoadworks, roadworksLines);
   const areMultiLinesValid = isDataValid(showRoadworks, roadworksMultiLines);
 
+  const intl = useIntl();
+
+  // Only the lines are drawn into the map canvas: each roadwork also has a marker with a popup
+  const drawnRoadworks = [].concat(
+    areLinesValid ? roadworksLines : [],
+    areMultiLinesValid ? roadworksMultiLines : [],
+  );
+
+  useMapContentDescription('roadworks', drawnRoadworks.length > 0 ? {
+    title: intl.formatMessage({ id: 'mobilityPlatform.menu.show.roadworks' }),
+    details: [{ text: intl.formatMessage({ id: 'map.content.roadworks.lines' }) }],
+    items: drawnRoadworks.map(item => ({
+      id: item.id,
+      text: item?.announcements?.[0]?.title || intl.formatMessage({ id: 'mobilityPlatform.marker.roadwork' }),
+    })),
+  } : null);
+
   useEffect(() => {
     if (areMultiLinesValid) {
       const bounds = [];
       roadworksMultiLines.forEach(item => {
-        bounds.push(getMultiLineCoordinates(item?.announcements[0]?.location?.geometry));
+        bounds.push(getMultiLineCoordinates(item?.announcements?.[0]?.location?.geometry));
       });
       map.fitBounds(bounds);
     }
@@ -172,13 +192,15 @@ const Roadworks = () => {
 
   const renderMarkers = () => (areMarkersValid
     ? roadworksPoints.map(item => (
-      <Marker
+      <AccessibleMarker
         key={item.situation_id}
+        typeId="mobilityPlatform.marker.roadwork"
+        name={item?.announcements?.[0]?.title}
         icon={customIcon}
-        position={getPointCoordinates(item?.announcements[0]?.location?.geometry)}
+        position={getPointCoordinates(item?.announcements?.[0]?.location?.geometry)}
       >
         {renderContent(item)}
-      </Marker>
+      </AccessibleMarker>
     ))
     : null);
 
@@ -188,14 +210,16 @@ const Roadworks = () => {
         <Polyline
           weight={useContrast ? 10 : 8}
           pathOptions={useContrast ? whiteOptions : grayOptions}
-          positions={getLineCoordinates(item?.announcements[0]?.location?.geometry)}
+          positions={getLineCoordinates(item?.announcements?.[0]?.location?.geometry)}
         />
-        <Marker
+        <AccessibleMarker
+          typeId="mobilityPlatform.marker.roadwork"
+          name={item?.announcements?.[0]?.title}
           icon={customIcon}
-          position={parseLineAndGetSingleCoordinates(item?.announcements[0]?.location?.geometry)}
+          position={parseLineAndGetSingleCoordinates(item?.announcements?.[0]?.location?.geometry)}
         >
           {renderContent(item)}
-        </Marker>
+        </AccessibleMarker>
       </React.Fragment>
     ))
   ) : null);
@@ -206,14 +230,16 @@ const Roadworks = () => {
         <Polyline
           weight={useContrast ? 10 : 8}
           pathOptions={useContrast ? whiteOptions : grayOptions}
-          positions={getMultiLineCoordinates(item?.announcements[0]?.location?.geometry)}
+          positions={getMultiLineCoordinates(item?.announcements?.[0]?.location?.geometry)}
         />
-        <Marker
+        <AccessibleMarker
+          typeId="mobilityPlatform.marker.roadwork"
+          name={item?.announcements?.[0]?.title}
           icon={customIcon}
-          position={parseMultiAndGetSingleCoordinates(item?.announcements[0]?.location?.geometry)}
+          position={parseMultiAndGetSingleCoordinates(item?.announcements?.[0]?.location?.geometry)}
         >
           {renderContent(item)}
-        </Marker>
+        </AccessibleMarker>
       </React.Fragment>
     ))
   ) : null);

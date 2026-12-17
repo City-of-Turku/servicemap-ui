@@ -81,7 +81,7 @@ const RoadworksContent = ({ item }) => {
   return (
     <StyledContainer>
       <StyledHeaderContainer>
-        <StyledText variant="subtitle2" component="h4">
+        <StyledText variant="subtitle2" component="h3">
           {roadworkDetails?.title}
         </StyledText>
       </StyledHeaderContainer>

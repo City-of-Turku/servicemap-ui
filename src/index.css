@@ -49,12 +49,17 @@ input[type='search']::-webkit-search-cancel-button {
   padding: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
   border: 0;
 }
 
 .leaflet-div-icon {
   background: transparent;
   border: none;
+}
+
+.leaflet-marker-icon.leaflet-interactive.area-popup-marker {
+  pointer-events: none;
 }
 
 .leaflet-popup-content {
@@ -75,6 +80,16 @@ input[type='search']::-webkit-search-cancel-button {
   padding: 16px !important;
   font-size: 24px !important;
   color: #4a4a4c !important;
+}
+
+.leaflet-marker-pane > .leaflet-popup {
+  z-index: 1000000;
+  cursor: auto;
+}
+
+/* Keeps an open popup above tooltips (650) but below the popup pane (700) */
+.leaflet-marker-pane:has(> .leaflet-popup) {
+  z-index: 660;
 }
 
 /* This allows clicks to go through control background to the map. Control buttons need style: pointer-events: auto */

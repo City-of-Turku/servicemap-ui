@@ -21,6 +21,8 @@ import {
 import { isEmbed } from '../../../utils/path';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import AccessibilityAreasContent from './components/AccessibilityAreasContent';
+import { transportKeywords, walkingDashArray } from '../AccessibilityZones/utils/utils';
+import AccessibleMarker from '../../AccessibleMarker';
 
 /**
  * Displays school accessibility areas on the map in polygon format.
@@ -36,19 +38,19 @@ const AccessibilityAreas = () => {
   const embedded = isEmbed({ url: url.toString() });
 
   const map = useMap();
-  const { Marker, Polygon, Popup } = global.rL;
+  const { Polygon, Popup } = global.rL;
   const { icon } = global.L;
 
-  const walk = 'kävely';
-  const bicycle = 'pyöräily';
+  const walk = transportKeywords.walking;
+  const bicycle = transportKeywords.cycling;
 
-  const blueOptions = blueOptionsBase({ weight: 5, dashArray: '12 6 3', fillOpacity: '0' });
+  const blueOptions = blueOptionsBase({ weight: 5, dashArray: walkingDashArray, fillOpacity: '0' });
   const greenOptions = greenOptionsBase({ weight: 5, fillOpacity: '0' });
   const blackOptions = blackOptionsBase({ weight: 5 });
   const whiteOptionsDashed = whiteOptionsBase({
     fillOpacity: '0.1',
     weight: 5,
-    dashArray: '12 6 3',
+    dashArray: walkingDashArray,
   });
   const whiteOptionsSolid = whiteOptionsBase({
     fillOpacity: '0.1',
@@ -130,8 +132,12 @@ const AccessibilityAreas = () => {
 
   const renderMarkers = (showData, data) => (showData
     ? data.map(item => (
-      <Marker
+      <AccessibleMarker
         key={item.id}
+        typeId={item.extra?.kulkumuoto?.includes(walk)
+          ? 'mobilityPlatform.marker.accessibilityArea.walking'
+          : 'mobilityPlatform.marker.accessibilityArea.cycling'}
+        name={{ fi: item.name_fi, sv: item.name_sv, en: item.name_en }}
         icon={getCorrectIcon(item.extra.kulkumuoto)}
         position={getSingleCoordinates(item.geometry_coords)}
       >
@@ -142,7 +148,7 @@ const AccessibilityAreas = () => {
             </StyledPopupInner>
           </Popup>
         </StyledPopupWrapper>
-      </Marker>
+      </AccessibleMarker>
     ))
     : null);
 

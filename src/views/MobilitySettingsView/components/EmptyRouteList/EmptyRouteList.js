@@ -5,24 +5,29 @@ import { useIntl } from 'react-intl';
 import styled from '@emotion/styled';
 
 /**
-   * Check if route list is empty and render correct text
+   * Tell whether the routes are still loading, none were found, or one can be selected from the list
    * @property {Array} route
+   * @property {boolean} isLoading
    * @return {JSX Element}
    */
 
-const EmptyRouteList = ({ route }) => {
+const getMessageId = (route, isLoading) => {
+  if (route.length > 0) return 'mobilityPlatform.menu.routes.info';
+  if (isLoading) return 'mobilityPlatform.menu.routes.loading';
+  return 'mobilityPlatform.menu.routes.emptyList';
+};
+
+const EmptyRouteList = ({ route, isLoading }) => {
   const intl = useIntl();
 
   if (route) {
     return (
-      <StyledParagraph>
+      <StyledParagraph role="status">
         <Typography
           component="p"
           variant="subtitle2"
         >
-          {route.length > 0
-            ? intl.formatMessage({ id: 'mobilityPlatform.menu.routes.info' })
-            : intl.formatMessage({ id: 'mobilityPlatform.menu.routes.emptyList' })}
+          {intl.formatMessage({ id: getMessageId(route, isLoading) })}
         </Typography>
       </StyledParagraph>
     );
@@ -39,10 +44,12 @@ EmptyRouteList.propTypes = {
   route: PropTypes.arrayOf(PropTypes.shape({
     name: PropTypes.string,
   })),
+  isLoading: PropTypes.bool,
 };
 
 EmptyRouteList.defaultProps = {
   route: [],
+  isLoading: false,
 };
 
 export default EmptyRouteList;

@@ -41,7 +41,14 @@ const PublicParking = () => {
   return (
     renderData
     && data.map(item => (
-      <PolygonComponent key={item.id} item={item} useContrast={useContrast} pathOptions={pathOptions}>
+      <PolygonComponent
+        key={item.id}
+        item={item}
+        useContrast={useContrast}
+        pathOptions={pathOptions}
+        typeId="mobilityPlatform.marker.parkingArea"
+        name={{ fi: item.name_fi ?? item.name, sv: item.name_sv, en: item.name_en }}
+      >
         <PublicParkingContent item={item} />
       </PolygonComponent>
     ))

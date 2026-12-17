@@ -50,6 +50,8 @@ const BoatParking = () => {
           item={item}
           useContrast={useContrast}
           pathOptions={pathOptions}
+          typeId="mobilityPlatform.content.boatParking.title"
+          name={{ fi: item.name_fi ?? item.name, sv: item.name_sv, en: item.name_en }}
         >
           <TextContent
             titleId="mobilityPlatform.content.boatParking.title"

@@ -26,6 +26,7 @@ import {
   parseSkiUnitDescription,
   sanitizeIceMaintenanceHtml,
 } from './sportsFacilitiesDescription';
+import AccessibleMarker from '../../AccessibleMarker';
 
 function MaintenancePopupRow({ labelText, value }) {
   if (!hasPopupDisplayValue(value)) return null;
@@ -79,7 +80,7 @@ function IceDescriptionSection({ title, rawHtml }) {
         <Typography
           id={headingId}
           variant="body2"
-          component="h5"
+          component="h4"
           style={{ fontWeight: 600, margin: '0 0 2px', fontSize: '0.875rem' }}
         >
           {title}
@@ -144,7 +145,7 @@ function SportsFacilityPopupFrame({ title, children }) {
     <StyledContainer style={{ textAlign: 'left' }}>
       <section aria-labelledby={titleId}>
         <StyledHeaderContainer style={{ textAlign: 'left' }}>
-          <Typography id={titleId} variant="subtitle1" component="h4">
+          <Typography id={titleId} variant="subtitle1" component="h3">
             {title}
           </Typography>
         </StyledHeaderContainer>
@@ -226,7 +227,7 @@ const SportsFacilitiesMaintenance = () => {
   const [allSkiTrailsData, setAllSkiTrailsData] = useState([]);
   const [iceTracksData, setIceTracksData] = useState([]);
 
-  const { Polyline, Marker, Popup } = global.rL;
+  const { Polyline, Popup } = global.rL;
   const { icon } = global.L;
 
   const useContrast = useSelector(useAccessibleMap);
@@ -472,6 +473,10 @@ const SportsFacilitiesMaintenance = () => {
     }
 
     const geomType = geom.geometry.type;
+    const markerTypeId = prefix === 'ice-track'
+      ? 'mobilityPlatform.popup.iceTrack.title'
+      : 'mobilityPlatform.popup.skiTrail.title';
+    const markerName = getTranslatedUnitName(geom.maintenance_data?.unit, intl.locale);
 
     if (geomType === 'LineString' && geom.geometry.coordinates) {
       // GeoJSON coordinates are [lon, lat], Leaflet needs [lat, lon]
@@ -486,15 +491,17 @@ const SportsFacilitiesMaintenance = () => {
 
       const popupContentWrapper = (
         <StyledPopupWrapper>
-          <Marker
+          <AccessibleMarker
             key={`${prefix}-marker-${geom.id}-${index}`}
+            typeId={markerTypeId}
+            name={markerName}
             icon={customSkiIcon}
             position={coords[0]}
           >
             <Popup className="popup-w350">
               {popupContent}
             </Popup>
-          </Marker>
+          </AccessibleMarker>
           <Popup className="popup-w350">
             {popupContent}
           </Popup>
@@ -534,8 +541,10 @@ const SportsFacilitiesMaintenance = () => {
     if (geomType === 'Point' && geom.geometry.coordinates) {
       const [lon, lat] = geom.geometry.coordinates;
       return (
-        <Marker
+        <AccessibleMarker
           key={`${prefix}-marker-${geom.id}-${index}`}
+          typeId={markerTypeId}
+          name={markerName}
           icon={geom?.maintenance_data?.condition === 'UNUSABLE' ? customUnusableIceIcon : customIceIcon}
           position={[lat, lon]}
         >
@@ -544,7 +553,7 @@ const SportsFacilitiesMaintenance = () => {
               {popupContent}
             </Popup>
           </StyledPopupWrapper>
-        </Marker>
+        </AccessibleMarker>
       );
     }
 
