@@ -92,6 +92,8 @@ const MapView = (props) => {
   const [mapElement, setMapElement] = useState(null);
   const [prevMap, setPrevMap] = useState(null);
   const [mapUtility, setMapUtility] = useState(null);
+  // Text descriptions of the map content are rendered here, before the map
+  const [mapContentDescriptionContainer, setMapContentDescriptionContainer] = useState(null);
   const [measuringMarkers, setMeasuringMarkers] = useState([]);
   const [measuringLine, setMeasuringLine] = useState([]);
 
@@ -269,6 +271,7 @@ const MapView = (props) => {
 
     return (
       <>
+        <div ref={setMapContentDescriptionContainer} />
         <MapContainer
           preferCanvas
           className={`${classes.map} ${embedded ? classes.mapNoSidebar : ''} `}
@@ -399,7 +402,7 @@ const MapView = (props) => {
           <CoordinateMarker position={getCoordinatesFromUrl()} />
           <EmbeddedActions />
           <AccessibleMapPopups />
-          <MapContentDescription>
+          <MapContentDescription container={mapContentDescriptionContainer}>
             <MobilityPlatformMapView mapObject={mapObject} />
           </MapContentDescription>
         </MapContainer>
