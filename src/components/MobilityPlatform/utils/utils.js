@@ -135,6 +135,56 @@ const getLineLengthKm = coords => {
   }, 0);
 };
 
+const getNestingDepth = value => (Array.isArray(value) ? 1 + getNestingDepth(value[0]) : 0);
+
+/**
+ * The widest part of a horizontal line (constant lat) that is inside the polygon, by the even-odd rule.
+ * @param {Array} rings [lat, lng] rings of a polygon, with its holes
+ * @param {number} lat
+ * @returns {?Object} { lat, lng, width } of the middle of the widest part, or null
+ */
+const getWidestInsideSpan = (rings, lat) => {
+  const crossings = rings.flatMap(ring => ring.slice(1).flatMap(([lat2, lng2], i) => {
+    const [lat1, lng1] = ring[i];
+    // Half-open, so that a line through a vertex crosses only one of its edges
+    if ((lat1 <= lat) === (lat2 <= lat)) return [];
+    return [lng1 + ((lat - lat1) / (lat2 - lat1)) * (lng2 - lng1)];
+  })).sort((a, b) => a - b);
+  let widest = null;
+  for (let i = 0; i + 1 < crossings.length; i += 2) {
+    const width = crossings[i + 1] - crossings[i];
+    if (width > 0 && (!widest || width > widest.width)) {
+      widest = { lat, lng: (crossings[i] + crossings[i + 1]) / 2, width };
+    }
+  }
+  return widest;
+};
+
+/**
+ * A point inside an area, also when the area is concave or has several parts:
+ * the middle of the widest part of a few horizontal lines across the area that is inside it.
+ * @param {Array} coords [lat, lng] coordinates of a polygon as given to Leaflet: a ring, rings or several polygons
+ * @returns {?Array} [lat, lng], or null without coordinates
+ */
+const getPointInArea = coords => {
+  const depth = getNestingDepth(coords);
+  if (depth < 2) return null;
+  const polygons = { 2: [[coords]], 3: [coords] }[depth] ?? coords;
+  const lineFractions = [0.5, 0.3, 0.7, 0.1, 0.9];
+  let best = null;
+  polygons.forEach(rings => {
+    const lats = rings.flat().map(point => point[0]);
+    if (!lats.length) return;
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    lineFractions.forEach(fraction => {
+      const span = getWidestInsideSpan(rings, minLat + fraction * (maxLat - minLat));
+      if (span && (!best || span.width > best.width)) best = span;
+    });
+  });
+  return best ? [best.lat, best.lng] : null;
+};
+
 // Items have either name_fi or name for the Finnish name
 const getLocalizedName = (item, getLocaleText) => getLocaleText({
   fi: item.name_fi ?? item.name,
@@ -159,5 +209,6 @@ export {
   optionsToParams,
   getDistanceBetweenPoints,
   getLineLengthKm,
+  getPointInArea,
   getLocalizedName,
 };

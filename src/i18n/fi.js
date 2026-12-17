@@ -1182,6 +1182,12 @@ const translations = {
   'mobilityPlatform.marker.accessibilityArea.walking': 'Saavutettavuusalue (kävely)',
   'mobilityPlatform.marker.accessibilityArea.cycling': 'Saavutettavuusalue (pyöräily)',
   'mobilityPlatform.marker.roadwork': 'Tietyömaa',
+  'mobilityPlatform.marker.marina': 'Venesatama',
+  'mobilityPlatform.marker.parkingArea': 'Pysäköintialue',
+  'mobilityPlatform.marker.parkingChargeZone': 'Pysäköinnin maksuvyöhyke',
+  'mobilityPlatform.marker.scooterSpeedLimitArea': 'Sähköpotkulautojen nopeusrajoitusalue',
+  'mobilityPlatform.marker.scooterNoParkingArea': 'Sähköpotkulautojen pysäköintikieltoalue',
+  'mobilityPlatform.marker.accessibilityZone': 'Saavutettavuusalue',
 
   // Ecocounter
   'ecocounter.hour': 'Tunnit',

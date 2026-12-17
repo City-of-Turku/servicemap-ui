@@ -1190,6 +1190,12 @@ const translations = {
   'mobilityPlatform.marker.accessibilityArea.walking': 'Tillgänglighetsområde (gång)',
   'mobilityPlatform.marker.accessibilityArea.cycling': 'Tillgänglighetsområde (cykling)',
   'mobilityPlatform.marker.roadwork': 'Vägarbete',
+  'mobilityPlatform.marker.marina': 'Båthamn',
+  'mobilityPlatform.marker.parkingArea': 'Parkeringsområde',
+  'mobilityPlatform.marker.parkingChargeZone': 'Parkeringsavgiftszon',
+  'mobilityPlatform.marker.scooterSpeedLimitArea': 'Hastighetsbegränsningszon för elsparkcyklar',
+  'mobilityPlatform.marker.scooterNoParkingArea': 'Parkeringsförbudszon för elsparkcyklar',
+  'mobilityPlatform.marker.accessibilityZone': 'Tillgänglighetsområde',
 
   // Ecocounter
   'ecocounter.hour': 'Timmar',
