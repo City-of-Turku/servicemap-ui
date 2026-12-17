@@ -144,8 +144,10 @@ const getNestingDepth = value => (Array.isArray(value) ? 1 + getNestingDepth(val
  * @returns {?Object} { lat, lng, width } of the middle of the widest part, or null
  */
 const getWidestInsideSpan = (rings, lat) => {
-  const crossings = rings.flatMap(ring => ring.slice(1).flatMap(([lat2, lng2], i) => {
-    const [lat1, lng1] = ring[i];
+  // Each edge ends at a vertex and starts at the one before it, the first at the last vertex:
+  // Leaflet closes a ring whether or not its first vertex is repeated at the end
+  const crossings = rings.flatMap(ring => ring.flatMap(([lat2, lng2], i) => {
+    const [lat1, lng1] = ring[(i + ring.length - 1) % ring.length];
     // Half-open, so that a line through a vertex crosses only one of its edges
     if ((lat1 <= lat) === (lat2 <= lat)) return [];
     return [lng1 + ((lat - lat1) / (lat2 - lat1)) * (lng2 - lng1)];
