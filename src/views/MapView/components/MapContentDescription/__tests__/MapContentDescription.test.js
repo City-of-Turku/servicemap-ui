@@ -26,9 +26,11 @@ const Layer = ({ entry, showLine, onItemSelect }) => {
     : null;
 };
 
-const ui = ({ entry = null, showLine = false, onItemSelect } = {}) => (
+const ui = ({
+  entry = null, showLine = false, onItemSelect, container,
+} = {}) => (
   <IntlProvider locale="fi" messages={finnish}>
-    <MapContentDescription>
+    <MapContentDescription container={container}>
       <Layer entry={entry} showLine={showLine} onItemSelect={onItemSelect} />
     </MapContentDescription>
   </IntlProvider>
@@ -133,6 +135,17 @@ describe('<MapContentDescription />', () => {
 
     expect(onItemSelect).toHaveBeenCalledWith('b');
     expect(onMapClick).not.toHaveBeenCalled();
+  });
+
+  it('renders the description into the given container, outside of the map', () => {
+    const container = document.createElement('div');
+    document.body.prepend(container);
+    const { map } = renderMap(ui({ entry: ROUTE, container }));
+
+    const summary = document.getElementById(MAP_CONTENT_SUMMARY_ID);
+    expect(container).toContainElement(summary);
+    expect(map.getContainer()).not.toContainElement(summary);
+    container.remove();
   });
 
   it('does not re-render other layers when a layer changes its description', async () => {

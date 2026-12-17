@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { format, subDays, subHours } from 'date-fns';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import { fetchStreetMaintenanceData } from '../mobilityPlatformRequests/mobilityPlatformRequests';
 
 const SnowPlows = () => {
@@ -315,6 +317,45 @@ const SnowPlows = () => {
     streetMaintenance3DaysLength,
     setIsActiveStreetMaintenance,
   ]);
+
+  const intl = useIntl();
+
+  const eventMessageIds = {
+    auraus: 'mobilityPlatform.menu.streetMaintenance.info.snowplow',
+    liukkaudentorjunta: 'mobilityPlatform.menu.streetMaintenance.info.deicing',
+    hiekanpoisto: 'mobilityPlatform.menu.streetMaintenance.info.sandRemoval',
+    puhtaanapito: 'mobilityPlatform.menu.streetMaintenance.info.sanitation',
+  };
+
+  // The maintenance data has no street names, so the works are described by type and number of sections
+  const getMaintenanceDescription = () => {
+    const lines = getStreetMaintenanceDataByPeriod(streetMaintenancePeriod)
+      .filter(item => item.geometry_type === 'LineString');
+    if (lines.length === 0) return null;
+    const countsByEvent = lines.reduce((acc, item) => {
+      const event = item.events[0];
+      acc[event] = (acc[event] || 0) + 1;
+      return acc;
+    }, {});
+    return {
+      title: intl.formatMessage(
+        { id: 'map.content.streetMaintenance' },
+        { period: intl.formatMessage({ id: `mobilityPlatform.menu.maintenance.${streetMaintenancePeriod}` }) },
+      ),
+      items: Object.entries(countsByEvent).map(([event, count]) => ({
+        id: event,
+        text: intl.formatMessage(
+          { id: 'map.content.streetMaintenance.event' },
+          { event: eventMessageIds[event] ? intl.formatMessage({ id: eventMessageIds[event] }) : event, count },
+        ),
+      })),
+    };
+  };
+
+  useMapContentDescription(
+    'streetMaintenance',
+    showStreetMaintenance && streetMaintenancePeriod ? getMaintenanceDescription() : null,
+  );
 
   const renderData = (inputData) => {
     const filtered = inputData.reduce((acc, curr) => {

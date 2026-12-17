@@ -115,6 +115,26 @@ const getDistanceBetweenPoints = (lat1, lng1, lat2, lng2) => {
   return R * c;
 };
 
+/**
+ * Length of a line in kilometres.
+ * @param {Array} coords [lat, lng] pairs of a line, or nested arrays of them for a multiline
+ * @returns {number} length in km
+ */
+const getLineLengthKm = coords => {
+  if (!coords?.length) return 0;
+  if (Array.isArray(coords[0]?.[0])) {
+    return coords.reduce((acc, line) => acc + getLineLengthKm(line), 0);
+  }
+  const toRad = value => (value * Math.PI) / 180;
+  const R = 6371; // Earth radius in km
+  return coords.slice(1).reduce((acc, [lat2, lng2], i) => {
+    const [lat1, lng1] = coords[i];
+    const a = Math.sin(toRad(lat2 - lat1) / 2) ** 2
+      + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lng2 - lng1) / 2) ** 2;
+    return acc + 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }, 0);
+};
+
 // Items have either name_fi or name for the Finnish name
 const getLocalizedName = (item, getLocaleText) => getLocaleText({
   fi: item.name_fi ?? item.name,
@@ -138,5 +158,6 @@ export {
   checkMapType,
   optionsToParams,
   getDistanceBetweenPoints,
+  getLineLengthKm,
   getLocalizedName,
 };
