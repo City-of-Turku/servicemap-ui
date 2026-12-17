@@ -9,13 +9,14 @@ import { useMobilityPlatformContext } from '../../../context/MobilityPlatformCon
 import useParkingDataFetch from '../utils/useParkingDataFetch';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import ParkingSpacesContent from './components/ParkingSpacesContent';
+import AccessiblePolygon from '../AccessiblePolygon';
 
 const ParkingSpaces = () => {
   const { showParkingSpaces } = useMobilityPlatformContext();
 
   const useContrast = useSelector(useAccessibleMap);
 
-  const { Polygon, Popup } = global.rL;
+  const { Popup } = global.rL;
 
   const blueColor = {
     color: 'rgba(7, 44, 115, 255)',
@@ -80,8 +81,10 @@ const ParkingSpaces = () => {
   return (
     !fetchError && renderData
       ? areasData.map(item => (
-        <Polygon
+        // The parking areas have no names
+        <AccessiblePolygon
           key={item.id}
+          typeId="mobilityPlatform.marker.parkingArea"
           pathOptions={renderColor(item.id, item.properties.capacity_estimate)}
           positions={swapCoords(item.geometry.coordinates)}
           eventHandlers={{
@@ -100,7 +103,7 @@ const ParkingSpaces = () => {
               </StyledPopupInner>
             </Popup>
           </StyledPopupWrapper>
-        </Polygon>
+        </AccessiblePolygon>
       ))
       : null
   );

@@ -1,4 +1,4 @@
-import { getLineLengthKm } from '../utils';
+import { getLineLengthKm, getPointInArea } from '../utils';
 
 describe('getLineLengthKm', () => {
   // One hundredth of a degree of latitude is about 1.11 km
@@ -15,5 +15,34 @@ describe('getLineLengthKm', () => {
   it('returns 0 without coordinates', () => {
     expect(getLineLengthKm([])).toBe(0);
     expect(getLineLengthKm(undefined)).toBe(0);
+  });
+});
+
+describe('getPointInArea', () => {
+  // A U-shaped area, whose centre is outside of it
+  const uShape = [[0, 0], [0, 3], [3, 3], [3, 2], [1, 2], [1, 1], [3, 1], [3, 0], [0, 0]];
+  // Strictly inside: a point on the outline would put the marker half outside the area
+  const isInUShape = ([lat, lng]) => lat > 0 && lat < 3 && lng > 0 && lng < 3 && !(lat >= 1 && lng >= 1 && lng <= 2);
+
+  it('returns a point inside a concave area', () => {
+    expect(isInUShape(getPointInArea([uShape]))).toBe(true);
+  });
+
+  it('accepts a single ring and several polygons', () => {
+    expect(isInUShape(getPointInArea(uShape))).toBe(true);
+    expect(isInUShape(getPointInArea([[uShape]]))).toBe(true);
+  });
+
+  it('returns a point outside the holes of an area', () => {
+    const square = [[0, 0], [0, 4], [4, 4], [4, 0], [0, 0]];
+    const hole = [[1, 1], [1, 3], [3, 3], [3, 1], [1, 1]];
+    const [lat, lng] = getPointInArea([square, hole]);
+    const isInHole = lat >= 1 && lat <= 3 && lng >= 1 && lng <= 3;
+    expect(lat > 0 && lat < 4 && lng > 0 && lng < 4 && !isInHole).toBe(true);
+  });
+
+  it('returns null without coordinates', () => {
+    expect(getPointInArea([])).toBeNull();
+    expect(getPointInArea(undefined)).toBeNull();
   });
 });

@@ -9,11 +9,12 @@ import { useMobilityPlatformContext } from '../../../context/MobilityPlatformCon
 import { useAccessibleMap } from '../../../redux/selectors/settings';
 import { fitPolygonsToBounds } from '../utils/utils';
 import {
-  getAreaLabelPosition, getAreaLineStyle, getAreaTransport, hasGeometry,
+  formatTransport, getAreaLabelPosition, getAreaLineStyle, getAreaSpeed, getAreaTransport, hasGeometry,
 } from './utils/utils';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import AccessibilityZoneAreaContent from './components/AccessibilityZoneAreaContent';
 import AccessibilityZoneSiteMarkers from './components/AccessibilityZoneSiteMarkers';
+import AccessiblePolygon from '../AccessiblePolygon';
 import useAccessibilityZoneGeometries from './hooks/useAccessibilityZoneGeometries';
 
 const getLoadedGroups = selections => selections.filter(hasGeometry);
@@ -114,6 +115,17 @@ const AccessibilityZones = () => {
     return labelIconsRef.current.get(key);
   };
 
+  const getAreaName = (group, item) => {
+    const transport = getAreaTransport(item);
+    const travelTime = transport
+      ? intl.formatMessage(
+        { id: 'mobilityPlatform.content.accessibilityZones.travelTimes' },
+        { transport: formatTransport(intl, transport, getAreaSpeed(item)), value: item.extra?.minuutit },
+      )
+      : intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.minutes' }, { value: item.extra?.minuutit });
+    return `${group.name}, ${travelTime}`;
+  };
+
   const renderLabels = () => loadedGroups.map(group => group.areas.map(item => {
     const position = getAreaLabelPosition(item);
     return position ? (
@@ -131,8 +143,11 @@ const AccessibilityZones = () => {
     <>
       {useContrast ? renderCasings() : null}
       {loadedGroups.map(group => group.areas.map(item => (
-        <Polygon
+        <AccessiblePolygon
           key={`${group.id}-${item.id}`}
+          typeId="mobilityPlatform.marker.accessibilityZone"
+          name={getAreaName(group, item)}
+          markerPosition={getAreaLabelPosition(item)}
           pathOptions={getPathOptions(group, item)}
           positions={item.geometry_coords}
         >
@@ -143,7 +158,7 @@ const AccessibilityZones = () => {
               </StyledPopupInner>
             </Popup>
           </StyledPopupWrapper>
-        </Polygon>
+        </AccessiblePolygon>
       )))}
       {renderLabels()}
       <AccessibilityZoneSiteMarkers />

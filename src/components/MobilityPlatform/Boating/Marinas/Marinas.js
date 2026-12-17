@@ -49,6 +49,8 @@ const Marinas = () => {
           item={item}
           useContrast={useContrast}
           pathOptions={pathOptions}
+          typeId="mobilityPlatform.marker.marina"
+          name={item.name}
         >
           <MarinasContent name={item.name} berthItem={item} />
         </PolygonComponent>

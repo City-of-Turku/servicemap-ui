@@ -58,6 +58,10 @@ input[type='search']::-webkit-search-cancel-button {
   border: none;
 }
 
+.leaflet-marker-icon.leaflet-interactive.area-popup-marker {
+  pointer-events: none;
+}
+
 .leaflet-popup-content {
   width: 300px;
   margin: 0;

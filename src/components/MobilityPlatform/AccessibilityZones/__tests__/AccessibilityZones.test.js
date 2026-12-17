@@ -11,6 +11,17 @@ jest.mock('../../../../context/MobilityPlatformContext', () => ({
 jest.mock('../hooks/useAccessibilityZoneGeometries', () => jest.fn());
 jest.mock('../components/AccessibilityZoneSiteMarkers', () => () => <div data-site-markers />);
 jest.mock('../../utils/utils', () => ({ fitPolygonsToBounds: jest.fn() }));
+jest.mock('../../AccessiblePolygon', () => ({
+  typeId, name, markerPosition, ...props
+}) => {
+  const { Polygon } = global.rL;
+  return (
+    <div data-area-marker={`${typeId}: ${name}`} data-marker-position={markerPosition?.join(',')}>
+      {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+      <Polygon {...props} />
+    </div>
+  );
+});
 
 const coords = [[[60.1, 22.1], [60.2, 22.2], [60.3, 22.3]]];
 const area = (id, minuutit, kulkumuoto) => ({
@@ -86,6 +97,17 @@ describe('<AccessibilityZones />', () => {
     // Labels are not clickable and not focusable, at the northern point of the walking areas.
     expect(labels[0].getAttribute('data-interactive')).toBe('false');
     expect(labels[0].getAttribute('data-position')).toBe('60.3,22.3');
+  });
+
+  it('opens the popup of each ring from a marker on its travel time label', () => {
+    const { container } = renderZones('servicemap');
+
+    const areaMarkers = [...container.querySelectorAll('[data-area-marker]')];
+    expect(areaMarkers.map(marker => marker.getAttribute('data-area-marker'))).toEqual([
+      'mobilityPlatform.marker.accessibilityZone: Kohmo, Kävely (4,6 km/h): 10 min',
+      'mobilityPlatform.marker.accessibilityZone: Kohmo, Kävely (4,6 km/h): 5 min',
+    ]);
+    expect(areaMarkers[0].getAttribute('data-marker-position')).toBe('60.3,22.3');
   });
 
   it('shows the site markers also before the areas have been loaded', () => {

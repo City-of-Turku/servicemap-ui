@@ -50,6 +50,8 @@ const GuestHarbour = () => {
           item={item}
           useContrast={useContrast}
           pathOptions={pathOptions}
+          typeId="mobilityPlatform.content.guestHarbour.title"
+          name={{ fi: item.name_fi ?? item.name, sv: item.name_sv, en: item.name_en }}
         >
           <TextContent
             titleId="mobilityPlatform.content.guestHarbour.title"

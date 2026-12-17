@@ -1180,6 +1180,12 @@ const translations = {
   'mobilityPlatform.marker.accessibilityArea.walking': 'Accessibility zone (walking)',
   'mobilityPlatform.marker.accessibilityArea.cycling': 'Accessibility zone (cycling)',
   'mobilityPlatform.marker.roadwork': 'Roadwork',
+  'mobilityPlatform.marker.marina': 'Marina',
+  'mobilityPlatform.marker.parkingArea': 'Parking area',
+  'mobilityPlatform.marker.parkingChargeZone': 'Parking charge zone',
+  'mobilityPlatform.marker.scooterSpeedLimitArea': 'Electric scooter speed limit area',
+  'mobilityPlatform.marker.scooterNoParkingArea': 'Electric scooter no parking zone',
+  'mobilityPlatform.marker.accessibilityZone': 'Accessibility zone',
 
   // Ecocounter
   'ecocounter.hour': 'Hours',
