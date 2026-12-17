@@ -41,6 +41,12 @@ describe('getPointInArea', () => {
     expect(lat > 0 && lat < 4 && lng > 0 && lng < 4 && !isInHole).toBe(true);
   });
 
+  it('returns a point inside an area whose first vertex is not repeated at the end', () => {
+    const [lat, lng] = getPointInArea([[60.45, 22.26], [60.45, 22.28], [60.47, 22.26]]);
+    expect(lat > 60.45 && lat < 60.47 && lng > 22.26 && lng < 22.28).toBe(true);
+    expect(isInUShape(getPointInArea([uShape.slice(0, -1)]))).toBe(true);
+  });
+
   it('returns null without coordinates', () => {
     expect(getPointInArea([])).toBeNull();
     expect(getPointInArea(undefined)).toBeNull();
