@@ -180,7 +180,12 @@ const getPointInArea = coords => {
     const minLat = Math.min(...lats);
     const maxLat = Math.max(...lats);
     lineFractions.forEach(fraction => {
-      const span = getWidestInsideSpan(rings, minLat + fraction * (maxLat - minLat));
+      let lat = minLat + fraction * (maxLat - minLat);
+      if (lats.includes(lat)) {
+        const nextLat = lats.reduce((next, vertexLat) => (vertexLat > lat && vertexLat < next ? vertexLat : next), maxLat);
+        lat += (nextLat - lat) / 2;
+      }
+      const span = getWidestInsideSpan(rings, lat);
       if (span && (!best || span.width > best.width)) best = span;
     });
   });
