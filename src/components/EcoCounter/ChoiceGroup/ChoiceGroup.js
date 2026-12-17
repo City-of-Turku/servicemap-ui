@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styled from '@emotion/styled';
-import { visuallyHidden } from '@mui/utils';
+import { unstable_useId as useId, visuallyHidden } from '@mui/utils';
 
 const ChoiceGroup = ({
   type,
@@ -12,31 +12,35 @@ const ChoiceGroup = ({
   onChange,
   renderOption,
   className,
-}) => (
-  <StyledFieldset className={className}>
-    <legend style={visuallyHidden}>{legend}</legend>
-    <div className="choices">
-      {options.map((option) => {
-        const checked = isSelected(option.value);
-        const id = `${name}-${option.value}`;
-        return (
-          <label key={option.value} className="choice" htmlFor={id}>
-            <input
-              id={id}
-              type={type}
-              name={name}
-              value={option.value}
-              checked={checked}
-              onChange={() => onChange(option.value)}
-              style={visuallyHidden}
-            />
-            {renderOption(option, checked)}
-          </label>
-        );
-      })}
-    </div>
-  </StyledFieldset>
-);
+}) => {
+  const uid = useId();
+  const groupName = uid ? `${name}-${uid}` : name;
+  return (
+    <StyledFieldset className={className}>
+      <legend style={visuallyHidden}>{legend}</legend>
+      <div className="choices">
+        {options.map((option) => {
+          const checked = isSelected(option.value);
+          const id = `${groupName}-${option.value}`;
+          return (
+            <label key={option.value} className="choice" htmlFor={id}>
+              <input
+                id={id}
+                type={type}
+                name={groupName}
+                value={option.value}
+                checked={checked}
+                onChange={() => onChange(option.value)}
+                style={visuallyHidden}
+              />
+              {renderOption(option, checked)}
+            </label>
+          );
+        })}
+      </div>
+    </StyledFieldset>
+  );
+};
 
 const StyledFieldset = styled.fieldset(({ theme }) => ({
   border: 0,
