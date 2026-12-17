@@ -64,7 +64,7 @@ export const findUserLocation = () => async (dispatch) => {
           }));
         })
         .catch(() => {
-          dispatch(setUserPosition({ coordinates: null, allowed: true, addressData: null }));
+          dispatch(setUserPosition({ coordinates: position.coords, allowed: true, addressData: null }));
         });
     } else {
       console.warn(`Position accuracy: ${position.coords.accuracy}. Max accuracy: 1000`);
