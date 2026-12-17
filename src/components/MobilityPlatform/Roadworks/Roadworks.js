@@ -1,10 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { useSelector } from 'react-redux';
 import { useMap } from 'react-leaflet';
 import roadworksIcon from 'servicemap-ui-turku/assets/icons/icons-icon_roadworks.svg';
 import roadworksIconBw from 'servicemap-ui-turku/assets/icons/contrast/icons-icon_roadworks-bw.svg';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import {
   createIcon, isDataValid, grayOptionsBase, whiteOptionsBase,
 } from '../utils/utils';
@@ -150,6 +152,23 @@ const Roadworks = () => {
   const areMarkersValid = isDataValid(showRoadworks, roadworksPoints);
   const areLinesValid = isDataValid(showRoadworks, roadworksLines);
   const areMultiLinesValid = isDataValid(showRoadworks, roadworksMultiLines);
+
+  const intl = useIntl();
+
+  // Only the lines are drawn into the map canvas: each roadwork also has a marker with a popup
+  const drawnRoadworks = [].concat(
+    areLinesValid ? roadworksLines : [],
+    areMultiLinesValid ? roadworksMultiLines : [],
+  );
+
+  useMapContentDescription('roadworks', drawnRoadworks.length > 0 ? {
+    title: intl.formatMessage({ id: 'mobilityPlatform.menu.show.roadworks' }),
+    details: [{ text: intl.formatMessage({ id: 'map.content.roadworks.lines' }) }],
+    items: drawnRoadworks.map(item => ({
+      id: item.id,
+      text: item?.announcements?.[0]?.title || intl.formatMessage({ id: 'mobilityPlatform.marker.roadwork' }),
+    })),
+  } : null);
 
   useEffect(() => {
     if (areMultiLinesValid) {

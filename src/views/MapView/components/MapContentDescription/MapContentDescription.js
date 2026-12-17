@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import {
@@ -40,7 +41,7 @@ export const applyRendererAttributes = (map, { label, describedById }) => {
   });
 };
 
-const MapContentSummary = () => {
+const MapContentSummary = ({ container }) => {
   const intl = useIntl();
   const map = useMap();
   const entries = useMapContentDescriptions();
@@ -107,7 +108,7 @@ const MapContentSummary = () => {
     );
   };
 
-  return (
+  const summary = (
     <div className="sr-only" ref={summaryRef}>
       <h3>{intl.formatMessage({ id: 'map.content.heading' })}</h3>
       <p id={MAP_CONTENT_SUMMARY_ID}>
@@ -128,25 +129,40 @@ const MapContentSummary = () => {
       ))}
     </div>
   );
+
+  return container ? createPortal(summary, container) : summary;
+};
+
+MapContentSummary.propTypes = {
+  container: PropTypes.instanceOf(global.Element),
+};
+
+MapContentSummary.defaultProps = {
+  container: null,
 };
 
 /**
  * Provides the layers inside it a way to describe what they draw on the map,
- * and shows the descriptions in an accessible form after the map content.
+ * and shows the descriptions in an accessible form.
+ * The descriptions are rendered into the given container, e.g. one before the map, so that screen reader users
+ * find them without first going through all the markers and controls of the map. Without a container they are
+ * rendered after the map content.
  */
-const MapContentDescription = ({ children }) => (
+const MapContentDescription = ({ children, container }) => (
   <MapContentDescriptionProvider>
     {children}
-    <MapContentSummary />
+    <MapContentSummary container={container} />
   </MapContentDescriptionProvider>
 );
 
 MapContentDescription.propTypes = {
   children: PropTypes.node,
+  container: PropTypes.instanceOf(global.Element),
 };
 
 MapContentDescription.defaultProps = {
   children: null,
+  container: null,
 };
 
 export default MapContentDescription;

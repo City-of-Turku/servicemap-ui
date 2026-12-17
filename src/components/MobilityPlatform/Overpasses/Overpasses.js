@@ -1,8 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../context/MapContentDescriptionContext';
 import { useAccessibleMap } from '../../../redux/selectors/settings';
 import useMobilityDataFetch from '../utils/useMobilityDataFetch';
 import {
@@ -52,6 +54,23 @@ const Overpasses = () => {
   const paramUnderpass = url.searchParams.get('underpass') === '1';
   const renderOverpassData = setRender(paramOverpass, embedded, showOverpasses, overpassData, isDataValid);
   const renderUnderpassData = setRender(paramUnderpass, embedded, showUnderpasses, underpassData, isDataValid);
+
+  const intl = useIntl();
+
+  // The data has no names for the passes, so they are described by their number
+  const getDescription = (data, titleId) => ({
+    title: intl.formatMessage({ id: titleId }),
+    details: [{ text: intl.formatMessage({ id: 'map.content.siteCount' }, { count: data.length }) }],
+  });
+
+  useMapContentDescription(
+    'overpasses',
+    renderOverpassData ? getDescription(overpassData, 'mobilityPlatform.menu.show.overPasses') : null,
+  );
+  useMapContentDescription(
+    'underpasses',
+    renderUnderpassData ? getDescription(underpassData, 'mobilityPlatform.menu.show.underPasses') : null,
+  );
 
   useEffect(() => {
     if (!embedded) {
