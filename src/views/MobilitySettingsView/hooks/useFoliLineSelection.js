@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
 import { toggleSelection } from '../utils/utils';
 
 /**
  * Handles selecting the Föli lines shown on the map. The open state of the list is owned by the view,
- * because the lines are fetched when the list is opened.
+ * because the lines are fetched when the list is opened. If the lines are not loaded yet when the list is opened,
+ * the map layer selects all of them once they are loaded, so that it works also if the settings view is left.
  * @param {Array} foliLineList lines with line number (shortName), from useFoliLineFetch
  * @param {boolean} openFoliLineList
  * @param {Function} setOpenFoliLineList
@@ -12,15 +12,8 @@ import { toggleSelection } from '../utils/utils';
  */
 const useFoliLineSelection = (foliLineList, openFoliLineList, setOpenFoliLineList) => {
   const {
-    setShowFoliLines, foliLineSelections, setFoliLineSelections, selectAllFoliLinesOnLoad, setSelectAllFoliLinesOnLoad,
+    setShowFoliLines, foliLineSelections, setFoliLineSelections, setSelectAllFoliLinesOnLoad,
   } = useMobilityPlatformContext();
-
-  useEffect(() => {
-    if (selectAllFoliLinesOnLoad && foliLineList.length > 0) {
-      setFoliLineSelections(foliLineList.map(line => line.shortName));
-      setSelectAllFoliLinesOnLoad(false);
-    }
-  }, [selectAllFoliLinesOnLoad, foliLineList, setFoliLineSelections, setSelectAllFoliLinesOnLoad]);
 
   const foliLinesToggle = () => {
     setFoliLineSelections(openFoliLineList ? [] : foliLineList.map(line => line.shortName));

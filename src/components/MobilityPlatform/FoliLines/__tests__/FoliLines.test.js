@@ -55,12 +55,13 @@ const getLines = map => {
   return lines;
 };
 
-const renderLines = ({ selections = ['1', '10A'], mapType = 'servicemap' } = {}) => {
+const renderLines = ({ selections = ['1', '10A'], mapType = 'servicemap', context = {} } = {}) => {
   const mapRef = { current: null };
   useMobilityPlatformContext.mockReturnValue({
     showFoliLines: true,
     foliLineSelections: selections,
     foliLines,
+    ...context,
   });
   const { container } = getRenderWithProviders({ settings: { mapType }, user: { locale: 'fi' } })(
     // The app uses preferCanvas, and jsdom has no SVG support for Leaflet's default renderer
@@ -150,5 +151,24 @@ describe('<FoliLines />', () => {
     // The popup of the first route found is of line 1, which has two directions.
     expect(highlighted).toHaveLength(2);
     expect(highlighted).toContain(routeWithPopup);
+  });
+
+  it('selects all lines once they are loaded, also when the settings view has been left', () => {
+    const setFoliLineSelections = jest.fn();
+    const setSelectAllFoliLinesOnLoad = jest.fn();
+    renderLines({
+      selections: [],
+      context: { selectAllFoliLinesOnLoad: true, setFoliLineSelections, setSelectAllFoliLinesOnLoad },
+    });
+
+    expect(setFoliLineSelections).toHaveBeenCalledWith(['1', '10A']);
+    expect(setSelectAllFoliLinesOnLoad).toHaveBeenCalledWith(false);
+  });
+
+  it('does not change the selections when selecting all lines is not pending', () => {
+    const setFoliLineSelections = jest.fn();
+    renderLines({ selections: ['10A'], context: { selectAllFoliLinesOnLoad: false, setFoliLineSelections } });
+
+    expect(setFoliLineSelections).not.toHaveBeenCalled();
   });
 });

@@ -10,7 +10,8 @@ const options = {
 };
 
 /**
- * Fetches the Föli lines when showData is true. The lines are fetched only once, they are kept in the context.
+ * Fetches the Föli lines when showData is true. The lines are fetched only once, they are kept in the context,
+ * also when the settings view is left before the fetch has finished.
  * @param {boolean} showData
  * @returns {Object} the sorted line list, whether the lines are being loaded or failed to load, and a retry function
  */
@@ -28,21 +29,26 @@ const useFoliLineFetch = showData => {
     if (!showData || hasLines) {
       return undefined;
     }
-    const controller = new AbortController();
+    // The fetch is not aborted when the settings view is left, because the map layer stays on
+    // and needs the lines. Only the state of this hook is not updated after that.
+    let ignore = false;
     setHasError(false);
-    fetchMobilityMapDataOrThrow(options, controller.signal)
+    fetchMobilityMapDataOrThrow(options)
       .then(data => {
         setFoliLines(data);
-        setHasFetched(true);
+        if (!ignore) {
+          setHasFetched(true);
+        }
       })
       .catch(err => {
-        if (err.name === 'AbortError') {
-          return;
-        }
         console.warn(err.message);
-        setHasError(true);
+        if (!ignore) {
+          setHasError(true);
+        }
       });
-    return () => controller.abort();
+    return () => {
+      ignore = true;
+    };
   }, [showData, hasLines, retryCount, setFoliLines]);
 
   const retryFoliLineFetch = () => setRetryCount(count => count + 1);

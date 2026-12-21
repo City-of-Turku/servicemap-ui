@@ -1,5 +1,7 @@
-import { act, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
+import React, { useState } from 'react';
 import { renderHook } from '../../../../../jestUtils';
+import { useMobilityPlatformContext } from '../../../../context/MobilityPlatformContext';
 import useFoliLineFetch from '../useFoliLineFetch';
 import {
   fetchMobilityMapDataOrThrow,
@@ -8,16 +10,15 @@ import {
 jest.mock('../../../../components/MobilityPlatform/mobilityPlatformRequests/mobilityPlatformRequests', () => ({
   fetchMobilityMapDataOrThrow: jest.fn(),
 }));
+jest.mock('../../../../context/MobilityPlatformContext', () => ({
+  useMobilityPlatformContext: jest.fn(),
+}));
+
 // The lines are kept in the state of the test component instead of the context.
-jest.mock('../../../../context/MobilityPlatformContext', () => {
-  const { useState } = jest.requireActual('react');
-  return {
-    useMobilityPlatformContext: () => {
-      const [foliLines, setFoliLines] = useState([]);
-      return { foliLines, setFoliLines };
-    },
-  };
-});
+const useLinesInState = () => {
+  const [foliLines, setFoliLines] = useState([]);
+  return { foliLines, setFoliLines };
+};
 
 const route = (shortName, directionId) => ({
   id: `${shortName}-${directionId}`,
@@ -30,6 +31,7 @@ describe('useFoliLineFetch', () => {
 
   beforeEach(() => {
     fetchMobilityMapDataOrThrow.mockReset();
+    useMobilityPlatformContext.mockImplementation(useLinesInState);
     warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
@@ -94,5 +96,27 @@ describe('useFoliLineFetch', () => {
 
     await waitFor(() => expect(result.current.foliLineList).toHaveLength(1));
     expect(result.current.hasError).toBe(false);
+  });
+
+  it('keeps the lines when the settings view is left before they have been fetched', async () => {
+    let resolve;
+    // Like a real request, the fetch fails if it is aborted.
+    fetchMobilityMapDataOrThrow.mockImplementation((options, signal) => new Promise((res, reject) => {
+      resolve = res;
+      signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    }));
+    const setFoliLines = jest.fn();
+    useMobilityPlatformContext.mockReturnValue({ foliLines: [], setFoliLines });
+    const Settings = () => {
+      useFoliLineFetch(true);
+      return null;
+    };
+    const { unmount } = render(<Settings />);
+
+    unmount();
+    const lines = [route('1', 0)];
+    await act(async () => resolve(lines));
+
+    expect(setFoliLines).toHaveBeenCalledWith(lines);
   });
 });

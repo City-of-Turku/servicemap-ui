@@ -1,6 +1,8 @@
 import { act, render } from '@testing-library/react';
 import React, { useState } from 'react';
-import { MobilityPlatformContextProvider } from '../../../../context/MobilityPlatformContext';
+import {
+  MobilityPlatformContextProvider, useMobilityPlatformContext,
+} from '../../../../context/MobilityPlatformContext';
 import useFoliLineSelection from '../useFoliLineSelection';
 
 const lines = [{ shortName: '1' }, { shortName: '3' }];
@@ -11,6 +13,11 @@ const lines = [{ shortName: '1' }, { shortName: '3' }];
  */
 const renderSelection = () => {
   const result = { current: null };
+  const context = { current: null };
+  const ContextProbe = () => {
+    context.current = useMobilityPlatformContext();
+    return null;
+  };
   // eslint-disable-next-line react/prop-types
   const Settings = ({ foliLineList }) => {
     const [openFoliLineList, setOpenFoliLineList] = useState(false);
@@ -20,12 +27,13 @@ const renderSelection = () => {
   // eslint-disable-next-line react/prop-types
   const App = ({ showSettings, foliLineList }) => (
     <MobilityPlatformContextProvider>
+      <ContextProbe />
       {showSettings ? <Settings foliLineList={foliLineList} /> : null}
     </MobilityPlatformContextProvider>
   );
   const { rerender } = render(<App showSettings foliLineList={[]} />);
   // eslint-disable-next-line react/jsx-props-no-spreading
-  return { result, rerender: props => rerender(<App {...props} />) };
+  return { result, context, rerender: props => rerender(<App {...props} />) };
 };
 
 describe('useFoliLineSelection', () => {
@@ -36,28 +44,20 @@ describe('useFoliLineSelection', () => {
     expect(result.current.foliLineSelections).toEqual(['1', '3']);
   });
 
-  it('selects all lines once they are loaded', () => {
-    const { result, rerender } = renderSelection();
+  it('leaves selecting all lines to the map layer when the lines are not loaded yet', () => {
+    const { result, context } = renderSelection();
     act(() => result.current.foliLinesToggle());
     expect(result.current.foliLineSelections).toEqual([]);
-    rerender({ showSettings: true, foliLineList: lines });
-    expect(result.current.foliLineSelections).toEqual(['1', '3']);
-  });
-
-  it('selects all lines once they are loaded after the view was left during loading', () => {
-    const { result, rerender } = renderSelection();
-    act(() => result.current.foliLinesToggle());
-    rerender({ showSettings: false, foliLineList: [] });
-    rerender({ showSettings: true, foliLineList: [] });
-    rerender({ showSettings: true, foliLineList: lines });
-    expect(result.current.foliLineSelections).toEqual(['1', '3']);
+    expect(context.current.showFoliLines).toBe(true);
+    expect(context.current.selectAllFoliLinesOnLoad).toBe(true);
   });
 
   it('clears the selections when the list is closed', () => {
-    const { result, rerender } = renderSelection();
+    const { result, context, rerender } = renderSelection();
     rerender({ showSettings: true, foliLineList: lines });
     act(() => result.current.foliLinesToggle());
     act(() => result.current.foliLinesToggle());
     expect(result.current.foliLineSelections).toEqual([]);
+    expect(context.current.selectAllFoliLinesOnLoad).toBe(false);
   });
 });

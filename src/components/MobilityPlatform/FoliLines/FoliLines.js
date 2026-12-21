@@ -36,7 +36,10 @@ const createLabelIcon = lineNumber => {
 const dimmedOpacity = 0.35;
 
 const FoliLines = () => {
-  const { showFoliLines, foliLineSelections, foliLines } = useMobilityPlatformContext();
+  const {
+    showFoliLines, foliLineSelections, setFoliLineSelections, foliLines, selectAllFoliLinesOnLoad,
+    setSelectAllFoliLinesOnLoad,
+  } = useMobilityPlatformContext();
 
   const { Polyline, Popup } = global.rL;
 
@@ -56,6 +59,14 @@ const FoliLines = () => {
   const whiteOptions = whiteOptionsBase();
 
   const lineNumbers = useMemo(() => getFoliLineList(foliLines).map(line => line.shortName), [foliLines]);
+
+  // The lines are selected here and not in the settings view, because the view can be left before the lines are loaded.
+  useEffect(() => {
+    if (selectAllFoliLinesOnLoad && lineNumbers.length > 0) {
+      setFoliLineSelections(lineNumbers);
+      setSelectAllFoliLinesOnLoad(false);
+    }
+  }, [selectAllFoliLinesOnLoad, lineNumbers, setFoliLineSelections, setSelectAllFoliLinesOnLoad]);
 
   const getContrastOptions = item => {
     const index = Math.max(lineNumbers.indexOf(item.extra.route_short_name), 0);
