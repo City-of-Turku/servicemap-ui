@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
+import React, {
+  useEffect, useMemo, useRef, useState,
+} from 'react';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
@@ -30,6 +32,9 @@ const createLabelIcon = lineNumber => {
   });
 };
 
+// Opacity of the other lines while one line is highlighted.
+const dimmedOpacity = 0.35;
+
 const FoliLines = () => {
   const { showFoliLines, foliLineSelections, foliLines } = useMobilityPlatformContext();
 
@@ -41,6 +46,13 @@ const FoliLines = () => {
 
   const getCachedLabelIcon = useLabelIconCache(createLabelIcon);
 
+  // Line number of the line whose popup is open. The line is drawn on top of the other lines and highlighted,
+  // so that it can be followed where several lines use the same streets.
+  const [highlightedLine, setHighlightedLine] = useState(null);
+
+  // Leaflet layers of the lines by route id, used to bring the highlighted line to the front.
+  const layersRef = useRef(new Map());
+
   const whiteOptions = whiteOptionsBase();
 
   const lineNumbers = useMemo(() => getFoliLineList(foliLines).map(line => line.shortName), [foliLines]);
@@ -50,7 +62,7 @@ const FoliLines = () => {
     return blackOptionsBase({ dashArray: contrastPatterns[index % contrastPatterns.length] });
   };
 
-  const getLineOptions = item => {
+  const getColorOptions = item => {
     if (useContrast) {
       return getContrastOptions(item);
     }
@@ -62,6 +74,37 @@ const FoliLines = () => {
   const selectedLines = filterLines(foliLines);
 
   const renderData = isDataValid(showFoliLines, selectedLines);
+
+  const activeLine = renderData && foliLineSelections.includes(highlightedLine) ? highlightedLine : null;
+
+  const isHighlighted = item => item.extra.route_short_name === activeLine;
+
+  // The highlighted line is wider, the other lines are dimmed.
+  const getHighlightOptions = (item, weight) => {
+    if (!activeLine) {
+      return { weight, opacity: 1 };
+    }
+    return isHighlighted(item) ? { weight: weight + 3, opacity: 1 } : { weight, opacity: dimmedOpacity };
+  };
+
+  const getOutlineOptions = item => ({ ...whiteOptions, ...getHighlightOptions(item, useContrast ? 10 : 8) });
+
+  const getLineOptions = item => ({ ...getColorOptions(item), ...getHighlightOptions(item, useContrast ? 6 : 5) });
+
+  // The popups of the routes and labels open by click and by keyboard, so the highlight follows the popup.
+  const getPopupHandlers = lineNumber => ({
+    popupopen: () => setHighlightedLine(lineNumber),
+    popupclose: () => setHighlightedLine(current => (current === lineNumber ? null : current)),
+  });
+
+  const setLayerRef = (id, part) => layer => {
+    const key = `${part}-${id}`;
+    if (layer) {
+      layersRef.current.set(key, layer);
+    } else {
+      layersRef.current.delete(key);
+    }
+  };
 
   const getLabelIcon = lineNumber => getCachedLabelIcon(lineNumber, lineNumber);
 
@@ -81,6 +124,20 @@ const FoliLines = () => {
 
   const map = useMap();
 
+  // Draw the highlighted line on top of the other lines, the outline first so that it stays under the line.
+  useEffect(() => {
+    if (!activeLine) {
+      return;
+    }
+    selectedLines.filter(isHighlighted).forEach(item => {
+      layersRef.current.get(`outline-${item.id}`)?.bringToFront();
+    });
+    selectedLines.filter(isHighlighted).forEach(item => {
+      layersRef.current.get(`line-${item.id}`)?.bringToFront();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLine, foliLineSelections]);
+
   // Fit the map only when the lines are shown, not every time a single line is selected.
   useEffect(() => {
     fitPolygonsToBounds(renderData, selectedLines, map);
@@ -93,15 +150,16 @@ const FoliLines = () => {
         {selectedLines.map(item => (
           <Polyline
             key={`outline-${item.id}`}
-            weight={useContrast ? 10 : 8}
-            pathOptions={whiteOptions}
+            ref={setLayerRef(item.id, 'outline')}
+            pathOptions={getOutlineOptions(item)}
             positions={item.geometry_coords}
           />
         ))}
         {selectedLines.map(item => (
           <Polyline
             key={item.id}
-            weight={useContrast ? 6 : 5}
+            ref={setLayerRef(item.id, 'line')}
+            eventHandlers={getPopupHandlers(item.extra.route_short_name)}
             pathOptions={getLineOptions(item)}
             positions={item.geometry_coords}
           >
@@ -115,6 +173,8 @@ const FoliLines = () => {
             name={getLineName(item)}
             icon={getLabelIcon(item.extra.route_short_name)}
             position={labelPositions[item.extra.route_short_name]}
+            eventHandlers={getPopupHandlers(item.extra.route_short_name)}
+            zIndexOffset={isHighlighted(item) ? 1000 : 0}
           >
             {renderPopup(item)}
           </AccessibleMarker>
