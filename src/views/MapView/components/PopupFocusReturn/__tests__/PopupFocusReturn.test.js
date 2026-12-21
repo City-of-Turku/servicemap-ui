@@ -12,7 +12,9 @@ const openPolygonPopup = async map => {
   const [lat, lng] = MAP_CENTER;
   // The app uses preferCanvas, so polygons have no element of their own
   const polygon = L.polygon([[lat, lng], [lat + 0.01, lng], [lat, lng + 0.01]], { renderer: L.canvas() })
-    .bindPopup('<a href="#">Link</a>')
+    // Without autoPan: panning redraws the canvas at once and orphans its queued animation frame,
+    // which then runs after the renderer is destroyed and throws in a later test
+    .bindPopup('<a href="#">Link</a>', { autoPan: false })
     .addTo(map);
   await act(async () => { polygon.openPopup(); });
   return polygon;
