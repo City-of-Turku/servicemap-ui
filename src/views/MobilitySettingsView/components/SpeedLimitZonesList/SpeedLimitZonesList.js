@@ -3,6 +3,7 @@ import { Checkbox, FormControlLabel, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import styled from '@emotion/styled';
+import { StyledCheckboxContainer, StyledContainer } from '../styled/styled';
 
 const SpeedLimitZonesList = ({
   openSpeedLimitList, speedLimitListAsc, speedLimitSelections, setState,
@@ -58,20 +59,6 @@ const SpeedLimitZonesList = ({
     </>
   ) : null);
 };
-
-const StyledContainer = styled.div(({ theme }) => ({
-  textAlign: 'left',
-  padding: theme.spacing(1.5),
-  borderBottom: '1px solid #6f7276',
-}));
-
-const StyledCheckboxContainer = styled.div(() => ({
-  width: '100%',
-  borderBottom: '1px solid #6f7276',
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'start',
-}));
 
 const StyledButtonList = styled.div(() => ({
   display: 'flex',

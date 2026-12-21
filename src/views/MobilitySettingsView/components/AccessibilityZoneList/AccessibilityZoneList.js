@@ -15,6 +15,7 @@ import {
 import { useAccessibleMap } from '../../../../redux/selectors/settings';
 import { StyledCheckboxItem } from '../styled/styled';
 import Pagination from '../Pagination';
+import LoadErrorStatus from '../LoadErrorStatus';
 
 const staticLabelStyles = {
   position: 'static',
@@ -60,16 +61,11 @@ const AccessibilityZoneList = ({
       return null;
     }
     return (
-      <StyledLoadError role="status">
-        <Typography component="p" variant="body2">
-          {intl.formatMessage({ id: msgId })}
-        </Typography>
-        {item.geometryError ? (
-          <Button variant="outlined" size="small" onClick={() => onRetryGeometry(item.id)}>
-            {intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.retry' })}
-          </Button>
-        ) : null}
-      </StyledLoadError>
+      <StyledLoadError
+        message={intl.formatMessage({ id: msgId })}
+        retryLabel={intl.formatMessage({ id: 'mobilityPlatform.menu.accessibilityZones.retry' })}
+        onRetry={item.geometryError ? () => onRetryGeometry(item.id) : null}
+      />
     );
   };
 
@@ -231,12 +227,8 @@ const StyledListError = styled.div(({ theme }) => ({
   padding: theme.spacing(1, 2, 1.5, 2),
 }));
 
-const StyledLoadError = styled.div(({ theme }) => ({
+const StyledLoadError = styled(LoadErrorStatus)(({ theme }) => ({
   textAlign: 'left',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: theme.spacing(1),
   paddingBottom: theme.spacing(1.5),
   marginLeft: theme.spacing(4),
 }));

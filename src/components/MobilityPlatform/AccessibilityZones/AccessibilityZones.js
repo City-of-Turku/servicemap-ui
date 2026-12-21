@@ -15,6 +15,9 @@ import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import AccessibilityZoneAreaContent from './components/AccessibilityZoneAreaContent';
 import AccessibilityZoneSiteMarkers from './components/AccessibilityZoneSiteMarkers';
 import AccessiblePolygon from '../AccessiblePolygon';
+import {
+  createMapLabelIcon, escapeHtml, forcedColorsNone, getLabelColors, useLabelIconCache,
+} from '../utils/mapLabelIcon';
 import useAccessibilityZoneGeometries from './hooks/useAccessibilityZoneGeometries';
 
 const getLoadedGroups = selections => selections.filter(hasGeometry);
@@ -35,13 +38,14 @@ const createLabelIcon = (color, text, transport, useContrast) => {
     ? `<span style="display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -3px;
       background-color: ${color}; mask: url('${transportIcons[transport]}') center / contain no-repeat;"></span>`
     : '';
-  return global.L.divIcon({
+  return createMapLabelIcon({
     className: 'accessibility-zone-label',
     iconSize: [0, 0],
-    html: `<span aria-hidden="true" style="position: absolute; transform: translate(-50%, -50%);
+    style: `position: absolute; transform: translate(-50%, -50%);
       white-space: nowrap; padding: 0 4px; border: 2px solid ${color}; border-radius: 4px;
-      background: ${useContrast ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)'}; color: ${color};
-      font: bold 12px/1.4 sans-serif; forced-color-adjust: none;">${icon}${text}</span>`,
+      background: ${getLabelColors(useContrast).background}; color: ${color};
+      font: bold 12px/1.4 sans-serif; ${forcedColorsNone}`,
+    content: `${icon}${escapeHtml(text)}`,
   });
 };
 
@@ -62,8 +66,7 @@ const AccessibilityZones = () => {
   // Ids of the groups the map has been fitted to. The map is fitted to a group when its geometries
   // have been fetched, not when it is selected.
   const fittedIdsRef = useRef(loadedGroups.map(group => group.id));
-  // Label icons, cached so that Leaflet does not recreate the labels on every render.
-  const labelIconsRef = useRef(new Map());
+  const getCachedLabelIcon = useLabelIconCache(createLabelIcon);
 
   useEffect(() => {
     const fittedIds = fittedIdsRef.current;
@@ -108,11 +111,7 @@ const AccessibilityZones = () => {
       { value: item.extra?.minuutit },
     );
     const transport = getAreaTransport(item);
-    const key = `${color}-${text}-${transport}-${useContrast}`;
-    if (!labelIconsRef.current.has(key)) {
-      labelIconsRef.current.set(key, createLabelIcon(color, text, transport, useContrast));
-    }
-    return labelIconsRef.current.get(key);
+    return getCachedLabelIcon(`${color}-${text}-${transport}-${useContrast}`, color, text, transport, useContrast);
   };
 
   const getAreaName = (group, item) => {

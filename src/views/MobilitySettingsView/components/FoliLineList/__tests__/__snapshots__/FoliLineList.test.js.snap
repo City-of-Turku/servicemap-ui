@@ -1,0 +1,182 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<FoliLineList /> should match snapshot 1`] = `
+<div>
+  <div
+    class="css-7tluc9"
+  >
+    <p
+      class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+      id="foli-line-list-label"
+    >
+      Voit valintojen avulla näyttää Fölin runkolinjojen reittejä kartalla.
+    </p>
+    <div
+      class="css-sjq1ld"
+    >
+      <button
+        class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary css-b9m8ja-MuiButtonBase-root-MuiButton-root"
+        tabindex="0"
+        type="button"
+      >
+        Valitse kaikki
+      </button>
+      <button
+        class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary css-b9m8ja-MuiButtonBase-root-MuiButton-root"
+        tabindex="0"
+        type="button"
+      >
+        Poista valinnat
+      </button>
+    </div>
+  </div>
+  <div
+    aria-labelledby="foli-line-list-label"
+    class="MuiFormGroup-root css-esh2jx-MuiFormGroup-root"
+    role="group"
+  >
+    <div
+      class="css-gt3ah"
+    >
+      <label
+        class="MuiFormControlLabel-root MuiFormControlLabel-labelPlacementEnd css-j204z7-MuiFormControlLabel-root"
+      >
+        <span
+          class="MuiButtonBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium PrivateSwitchBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium css-jwu074-MuiButtonBase-root-MuiSwitchBase-root-MuiCheckbox-root"
+        >
+          <input
+            class="PrivateSwitchBase-input css-1p3z7et-MuiSwitchBase-root"
+            data-indeterminate="false"
+            type="checkbox"
+          />
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-6yqi1c-MuiSvgIcon-root"
+            data-testid="CheckBoxOutlineBlankIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"
+            />
+          </svg>
+        </span>
+        <span
+          class="MuiTypography-root MuiTypography-body2 MuiFormControlLabel-label css-1ak20dk-MuiTypography-root"
+        >
+          <div
+            class="css-8v90jo"
+          >
+            <span
+              aria-hidden="true"
+              class="css-osqv1j"
+            >
+              1
+            </span>
+            <p
+              class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+            >
+              Linja 1: Lentoasema-Keskusta-Satama
+            </p>
+          </div>
+        </span>
+      </label>
+    </div>
+    <div
+      class="css-gt3ah"
+    >
+      <label
+        class="MuiFormControlLabel-root MuiFormControlLabel-labelPlacementEnd css-j204z7-MuiFormControlLabel-root"
+      >
+        <span
+          class="MuiButtonBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium PrivateSwitchBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium Mui-checked MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium css-jwu074-MuiButtonBase-root-MuiSwitchBase-root-MuiCheckbox-root"
+        >
+          <input
+            checked=""
+            class="PrivateSwitchBase-input css-1p3z7et-MuiSwitchBase-root"
+            data-indeterminate="false"
+            type="checkbox"
+          />
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-6yqi1c-MuiSvgIcon-root"
+            data-testid="CheckBoxIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+            />
+          </svg>
+        </span>
+        <span
+          class="MuiTypography-root MuiTypography-body2 MuiFormControlLabel-label css-1ak20dk-MuiTypography-root"
+        >
+          <div
+            class="css-8v90jo"
+          >
+            <span
+              aria-hidden="true"
+              class="css-106rv8f"
+            >
+              3
+            </span>
+            <p
+              class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+            >
+              Linja 3: Varissuo-Keskusta-Perno
+            </p>
+          </div>
+        </span>
+      </label>
+    </div>
+    <div
+      class="css-gt3ah"
+    >
+      <label
+        class="MuiFormControlLabel-root MuiFormControlLabel-labelPlacementEnd css-j204z7-MuiFormControlLabel-root"
+      >
+        <span
+          class="MuiButtonBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium PrivateSwitchBase-root MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium MuiCheckbox-root MuiCheckbox-colorPrimary MuiCheckbox-sizeMedium css-jwu074-MuiButtonBase-root-MuiSwitchBase-root-MuiCheckbox-root"
+        >
+          <input
+            class="PrivateSwitchBase-input css-1p3z7et-MuiSwitchBase-root"
+            data-indeterminate="false"
+            type="checkbox"
+          />
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-6yqi1c-MuiSvgIcon-root"
+            data-testid="CheckBoxOutlineBlankIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"
+            />
+          </svg>
+        </span>
+        <span
+          class="MuiTypography-root MuiTypography-body2 MuiFormControlLabel-label css-1ak20dk-MuiTypography-root"
+        >
+          <div
+            class="css-8v90jo"
+          >
+            <span
+              aria-hidden="true"
+              class="css-mke1zf"
+            >
+              10A
+            </span>
+            <p
+              class="MuiTypography-root MuiTypography-body2 css-1ak20dk-MuiTypography-root"
+            >
+              Linja 10A: Varissuo-Lauste-Kupittaa-Mylly-Raisio-Perno
+            </p>
+          </div>
+        </span>
+      </label>
+    </div>
+  </div>
+</div>
+`;
