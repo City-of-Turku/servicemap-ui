@@ -40,12 +40,12 @@ const PopupFocusReturn = () => {
       lastFocusedPopupElement = null;
 
       const marker = getPopupSource(e.popup);
-      const markerElement = marker?.getElement?.();
-      const wasMarkerRemoved = marker && !markerElement?.isConnected;
+      const wasMarkerRemoved = marker && !map.hasLayer(marker);
       if (wasMarkerRemoved) {
         return;
       }
 
+      const markerElement = marker?.getElement?.();
       const isMarkerFocusable = markerElement?.hasAttribute('tabindex');
       (isMarkerFocusable ? markerElement : mapContainer).focus({ preventScroll: true });
     };

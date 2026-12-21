@@ -1,9 +1,22 @@
 import React from 'react';
 import { act, fireEvent } from '@testing-library/react';
-import { openMarkerPopup, getPopupLink, renderMap } from '../../../../../../jestMapUtils';
+import L from 'leaflet';
+import {
+  MAP_CENTER, openMarkerPopup, getPopupLink, renderMap,
+} from '../../../../../../jestMapUtils';
 import PopupFocusReturn from '../PopupFocusReturn';
 
 const closePopup = map => act(() => { map.closePopup(); });
+
+const openPolygonPopup = async map => {
+  const [lat, lng] = MAP_CENTER;
+  // The app uses preferCanvas, so polygons have no element of their own
+  const polygon = L.polygon([[lat, lng], [lat + 0.01, lng], [lat, lng + 0.01]], { renderer: L.canvas() })
+    .bindPopup('<a href="#">Link</a>')
+    .addTo(map);
+  await act(async () => { polygon.openPopup(); });
+  return polygon;
+};
 
 describe('<PopupFocusReturn />', () => {
   it('returns focus to the marker when the popup closes with focus inside it', async () => {
@@ -103,6 +116,27 @@ describe('<PopupFocusReturn />', () => {
     act(() => { marker.remove(); });
 
     expect(marker.isPopupOpen()).toBe(false);
+    expect(document.activeElement).not.toBe(map.getContainer());
+  });
+
+  it('moves focus to the map when the popup of a canvas polygon closes', async () => {
+    const { map } = renderMap(<PopupFocusReturn />);
+    const polygon = await openPolygonPopup(map);
+    getPopupLink(polygon).focus();
+
+    closePopup(map);
+
+    expect(document.activeElement).toBe(map.getContainer());
+  });
+
+  it('leaves focus alone when a canvas polygon is removed with its popup', async () => {
+    const { map } = renderMap(<PopupFocusReturn />);
+    const polygon = await openPolygonPopup(map);
+    getPopupLink(polygon).focus();
+
+    act(() => { polygon.remove(); });
+
+    expect(polygon.isPopupOpen()).toBe(false);
     expect(document.activeElement).not.toBe(map.getContainer());
   });
 });
