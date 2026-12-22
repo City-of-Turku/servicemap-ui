@@ -64,6 +64,7 @@ describe('getSiteMarkers', () => {
     expect(markers[0].isBusStop).toBe(false);
     expect(markers[0].name).toBe('Kastun päiväkoti (Pyörämäentie 4)');
     expect(markers[0].groups.map(group => group.id)).toEqual([kindergarten.id, school.id]);
+    expect(markers[0].names).toEqual(['Kastun päiväkoti (Pyörämäentie 4)', 'Kastun koulu']);
     expect(markers.filter(marker => marker.isBusStop)).toHaveLength(2);
   });
 
@@ -79,6 +80,7 @@ describe('getSiteMarkers', () => {
 
     expect(markers).toHaveLength(1);
     expect(markers[0].groups.map(group => group.id)).toEqual([busGroup.id]);
+    expect(markers[0].names).toEqual(['Suikkilantie']);
   });
 
   it('uses the name of the site, if the location has only a part of it', () => {

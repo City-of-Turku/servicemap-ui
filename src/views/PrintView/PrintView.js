@@ -212,7 +212,8 @@ const PrintView = ({
           const units = getClusteredUnits(marker);
           description.units = units;
         } else {
-          description.units = [marker.options.customUnitData];
+          // A marker can list several items in the legend
+          description.units = marker.options.printUnits ?? [marker.options.customUnitData];
         }
 
         let coordinates;

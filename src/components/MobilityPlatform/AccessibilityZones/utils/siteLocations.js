@@ -34,7 +34,8 @@ const getMarkerName = (location, group) => (location.name && normalize(location.
 
 /**
  * @param {Array} selections selected accessibility zone groups
- * @returns {Array} [{ key, name, lat, lon, approximate, isBusStop, groups }]
+ * @returns {Array} [{ key, name, names, lat, lon, approximate, isBusStop, groups }],
+ *   
  */
 const getSiteMarkers = selections => {
   const markers = {};
@@ -51,11 +52,16 @@ const getSiteMarkers = selections => {
           approximate: location.approximate,
           isBusStop,
           groups: [],
+          names: [],
         };
       }
       // Locations of the same site can round to the same marker.
       if (!markers[key].groups.some(markerGroup => markerGroup.id === group.id)) {
         markers[key].groups.push(group);
+        const name = getMarkerName(location, group);
+        if (!markers[key].names.includes(name)) {
+          markers[key].names.push(name);
+        }
       }
     });
   });
