@@ -90,11 +90,12 @@ const PrintView = ({
           current instanceof global.L.MarkerCluster
           || current instanceof global.L.Marker
         )
-        // Only unit markers and clusters
+        // Only unit markers, clusters and other markers marked as printable
         && cl
         && (
           cl.contains('unitMarker')
           || cl.contains('unitClusterMarker')
+          || cl.contains('printableMarker')
         )
       ) {
         markers.push(current);

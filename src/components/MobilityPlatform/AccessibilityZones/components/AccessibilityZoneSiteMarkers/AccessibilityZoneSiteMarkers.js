@@ -18,7 +18,11 @@ const AccessibilityZoneSiteMarkers = ({ classes }) => {
   const useContrast = useSelector(useAccessibleMap);
   const { Popup } = global.rL;
 
-  const busStopIcon = useMemo(() => createTransitIcon(busVehicleType, classes), [classes]);
+  const busStopIcon = useMemo(() => {
+    const icon = createTransitIcon(busVehicleType, classes);
+    icon.options.className = `${icon.options.className} printableMarker`;
+    return icon;
+  }, [classes]);
   const unitIcon = useMemo(() => drawMarkerIcon(useContrast, classes.unitMarker), [useContrast, classes]);
 
   const markers = useMemo(() => getSiteMarkers(accessibilityZoneSelections), [accessibilityZoneSelections]);
@@ -30,7 +34,7 @@ const AccessibilityZoneSiteMarkers = ({ classes }) => {
       name={marker.name}
       icon={marker.isBusStop ? busStopIcon : unitIcon}
       position={[marker.lat, marker.lon]}
-      customUnitData={marker.isBusStop ? undefined : { name: { fi: marker.name } }}
+      customUnitData={{ name: { fi: marker.name } }}
     >
       <StyledPopupWrapper>
         <Popup>
