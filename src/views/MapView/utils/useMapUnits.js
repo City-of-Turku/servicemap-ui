@@ -8,6 +8,7 @@ import { getSelectedUnit } from '../../../redux/selectors/selectedUnit';
 import { getServiceUnits } from '../../../redux/selectors/service';
 import { useEmbedStatus } from '../../../utils/path';
 import { getServiceFilteredStatisticalDistrictUnits } from '../../../redux/selectors/statisticalDistrict';
+import { SHOW_AREA_SERVICES } from '../../../utils/featureFlags';
 
 // Helper function to handle address view units
 const handleAdrressUnits = (addressToRender, adminDistricts, addressUnits) => {
@@ -134,7 +135,7 @@ const useMapUnits = () => {
       case 'area':
         return [
           ...(districtPrimaryUnits.length ? districtPrimaryUnits : []),
-          ...(districtServiceUnits.length ? districtServiceUnits : []),
+          ...(SHOW_AREA_SERVICES && districtServiceUnits.length ? districtServiceUnits : []),
           ...(parkingAreaUnits.length ? parkingAreaUnits : []),
           ...(statisticalDistrictUnits.length && statisticalTabOpen
             ? statisticalDistrictUnits

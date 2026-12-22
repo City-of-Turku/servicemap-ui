@@ -31,6 +31,7 @@ import StatisticalDistrictList from './components/StatisticalDistrictList';
 import useMobileStatus from '../../utils/isMobile';
 import MapUtility from '../../utils/mapUtility';
 import config from '../../../config';
+import { SHOW_AREA_SERVICES } from '../../utils/featureFlags';
 
 const AreaView = ({
   setSelectedDistrictType,
@@ -157,6 +158,7 @@ const AreaView = ({
   }, [selectedAddress]);
 
   useEffect(() => {
+    if (!SHOW_AREA_SERVICES) return;
     selectedSubdistricts.forEach(district => {
       // Fetch geographical districts unless currently fetching or already fetched
       if (!unitsFetching.includes(district)
