@@ -1,4 +1,4 @@
-FROM node:18
+FROM node:24
 
 # Create app directory
 WORKDIR /servicemap-ui
@@ -8,7 +8,7 @@ WORKDIR /servicemap-ui
 # where available (npm@5+)
 COPY package*.json ./
 RUN npm install
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 COPY . .
 RUN git clone -b master https://github.com/City-of-Turku/servicemap-ui-turku ./servicemap-ui-turku

@@ -123,7 +123,7 @@ const StyledOpenButton = styled(ButtonBase)(({ theme }) => ({
 
 const StyledDialog = styled(Dialog)(({ theme }) => ({
   '& button:focus-visible, & .Mui-focusVisible': focusOutline(theme),
-  '& .MuiPickersDay-root:focus-visible, & .MuiPickersDay-root.Mui-focusVisible, & .MuiPickersYear-yearButton:focus-visible':
+  '& .MuiPickersDay-root:focus-visible, & .MuiPickersDay-root.Mui-focusVisible, & .MuiYearCalendar-button:focus-visible':
     {
       outline: `2px solid ${theme.palette.primary.main}`,
       outlineOffset: '-2px',

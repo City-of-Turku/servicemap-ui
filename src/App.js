@@ -21,11 +21,6 @@ import { MobilityPlatformContextProvider } from './context/MobilityPlatformConte
 import { DataFetcher, Navigator } from './components';
 import EmbedderView from './views/EmbedderView';
 
-import '@formatjs/intl-pluralrules/dist/locale-data/en';
-import '@formatjs/intl-pluralrules/dist/locale-data/fi';
-import '@formatjs/intl-pluralrules/dist/locale-data/sv';
-import '@formatjs/intl-pluralrules/polyfill';
-
 import config from '../config';
 import ogImage from './assets/images/servicemap-meta-img.png';
 import ThemeWrapper from './themes/ThemeWrapper';

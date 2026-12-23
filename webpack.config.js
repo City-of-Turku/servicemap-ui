@@ -1,7 +1,7 @@
 const webpack = require('webpack'); //to access built-in plugins
 const path = require('path');
 const dotenv = require('dotenv');
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const NODE_ENV = process.env.NODE_ENV;
 const isEnvProduction = NODE_ENV === 'production';
@@ -19,6 +19,15 @@ const js = {
     cacheCompression: isEnvProduction,
     compact: isEnvProduction,
   }
+};
+
+// @mui/x-date-pickers ships .mjs files that import @mui/material subpaths without
+// file extensions, which webpack rejects in strict ESM unless fullySpecified is off
+const esmImports = {
+  test: /\.m?js$/,
+  resolve: {
+    fullySpecified: false,
+  },
 };
 
 const fonts = (isClient = true) => ({
@@ -74,8 +83,14 @@ const serverConfig = {
   entry: {
     'index.js': path.resolve(__dirname, 'server/server.js'),
   },
+  // sitemap is ESM-only and uses import.meta.dirname, which webpack leaves untouched,
+  // so Node loads it from node_modules at runtime instead
+  externals: {
+    sitemap: 'commonjs sitemap',
+  },
   module: {
     rules: [
+      esmImports,
       {
         oneOf: [
           js,
@@ -108,10 +123,13 @@ const clientConfig = {
       // where dotenv *is* used.
       fs: false,
       "path": false,
+      os: false,
+      url: false,
     }
   },
   module: {
     rules: [
+      esmImports,
       {
         oneOf: [
           js,

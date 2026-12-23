@@ -1,10 +1,9 @@
 import { ServerStyleSheets } from '@mui/styles';
 import { CacheProvider } from '@emotion/react';
+import { Cron } from 'croner';
 import createEmotionServer from '@emotion/server/create-instance';
 import express from 'express';
 import StyleContext from 'isomorphic-style-loader/StyleContext';
-import fetch from 'node-fetch';
-import schedule from 'node-schedule';
 import path from 'path';
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
@@ -45,19 +44,12 @@ if (sentryDSN) {
   console.log(`Initialized Sentry client with DSN ${sentryDSN}`);
 }
 
-const setupTests = () => {
-  if (!global.fetch) {
-    global.fetch = fetch;
-  }
-};
-setupTests();
-
 // Handle sitemap creation
 if (sitemapActive()) {
   // Generate sitemap on start
   generateSitemap();
   // Update sitemap every monday
-  schedule.scheduleJob({ hour: 8, minute: 0, dayOfWeek: 1 }, () => {
+  new Cron('0 8 * * 1', () => {
     console.log('Updating sitemap...');
     generateSitemap();
   });
@@ -73,11 +65,9 @@ const versionCommit = getLastCommit();
 
 // This is required for proxy setups to work in production
 app.set('trust proxy', true);
+// Keep Express 4's query string parsing (Express 5 defaults to 'simple')
+app.set('query parser', 'extended');
 
-// The request handler must be the first middleware on the app
-if (Sentry) {
-  app.use(Sentry.Handlers.requestHandler());
-}
 app.get('/healthz', (req, res) => {
   res.status(200).send('OK');
 });
@@ -85,12 +75,12 @@ app.get('/healthz', (req, res) => {
 app.use(express.static(path.resolve(__dirname, 'src')));
 
 // Add middlewares
-app.use(`/*`, (req, res, next) => {
+app.use((req, res, next) => {
   const store = createStore(rootReducer, applyMiddleware(thunk));
   req._context = store;
   next();
 });
-app.use('/*', ieHandler);
+app.use(ieHandler);
 app.use(`/rdr`, legacyRedirector);
 app.use('/sitemap.xml', getSitemap);
 app.get('/robots.txt', getRobotsFile);
@@ -109,7 +99,7 @@ app.use('/', (req, res, next) => {
 app.use(paths.event.regex, fetchEventData);
 app.use(paths.unit.regex, fetchSelectedUnitData);
 
-app.get('/*', (req, res, next) => {
+app.get('/{*splat}', (req, res, next) => {
   const cache = createEmotionCache();
   const { extractCriticalToChunks, constructStyleTagsFromChunks } =
     createEmotionServer(cache);
@@ -118,7 +108,7 @@ app.get('/*', (req, res, next) => {
   const insertCss = (...styles) => styles.forEach(style => css.add(style._getCss()));
 
   // Locale for page
-  const localeParam = req.params[0].slice(0, 2);
+  const localeParam = req.path.slice(1, 3);
   const locale = supportedLanguages.indexOf(localeParam > -1) ? localeParam : 'fi';
 
   let store = req._context;
@@ -160,7 +150,7 @@ app.get('/*', (req, res, next) => {
 
 // The error handler must be before any other error middleware
 if (Sentry) {
-  app.use(Sentry.Handlers.errorHandler());
+  Sentry.setupExpressErrorHandler(app);
 }
 
 console.log(`Starting server on port ${process.env.PORT || 2048}`);

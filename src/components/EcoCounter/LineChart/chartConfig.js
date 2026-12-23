@@ -10,7 +10,7 @@ export const SERIES_KEYS = {
 
 const baseDataset = {
   fill: false,
-  lineTension: 0.2,
+  tension: 0.2,
   borderWidth: 3,
   pointRadius: 5,
   pointBackgroundColor: '#fff',
@@ -60,9 +60,7 @@ export const chartOptions = {
   },
   scales: {
     y: {
-      ticks: {
-        beginAtZero: true,
-      },
+      beginAtZero: true,
     },
   },
 };

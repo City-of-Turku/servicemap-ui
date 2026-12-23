@@ -10,7 +10,6 @@ import { Provider } from 'react-redux';
 import { applyMiddleware, createStore } from 'redux';
 import thunk from 'redux-thunk';
 import 'regenerator-runtime/runtime';
-import 'whatwg-fetch';
 import config from '../config';
 import App from '../src/App';
 import favicon from '../src/assets/icons/favicon.ico';

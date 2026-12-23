@@ -1,6 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
+import {
+  CategoryScale,
+  Chart as ChartJS,
+  LinearScale,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { StyledSeriesChoices } from '../styled/styled';
 import ChartDataTable from './ChartDataTable';
@@ -12,6 +20,9 @@ import {
   chartOptions,
   getInitialVisibility,
 } from './chartConfig';
+
+// Chart.js is tree-shakeable, so the parts the line chart uses are registered here
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
 let chartInstanceCount = 0;
 

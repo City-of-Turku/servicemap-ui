@@ -5,7 +5,7 @@ export function getSettings() {
   }
   // This enables reading the environment variables from a .env file,
   // useful in a local development context.
-  require('dotenv').config();
+  require('dotenv').config({ quiet: true });
   // process.env is eeded in server run context and with jest tests
   return process.env;
 }

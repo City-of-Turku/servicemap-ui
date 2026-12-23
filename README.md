@@ -5,7 +5,7 @@
 
 ## Requirements 
 Using following:
-* Node LTS (v18)
+* Node LTS (v24)
 * npm (v9)
 If you are using NVM you can also use `nvm use` to get correct version.
 

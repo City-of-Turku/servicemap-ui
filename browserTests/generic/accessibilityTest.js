@@ -1,5 +1,5 @@
 /* eslint-disable */
-import axeCheck from 'axe-testcafe';
+import { checkForViolations } from '@testcafe-community/axe';
 import config from '../config';
 import focusIndicatorTest from '../utility/focusIndicatorTest';
 import componentContrastTest from '../utility/componentContrastTest';
@@ -9,7 +9,7 @@ const { server } = config;
 const axeOptions = { rules: { 'label': { enabled: false } } };
 
 const axeCheckHandler = (t) => {
-  return axeCheck(t, null, axeOptions)
+  return checkForViolations(t, null, axeOptions)
 }
 
 fixture`TestCafe Axe test: frontpage`
