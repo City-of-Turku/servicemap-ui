@@ -7,7 +7,7 @@ import { Helmet } from 'react-helmet';
 import { ReactSVG } from 'react-svg';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { Air, WarningAmber } from '@mui/icons-material';
+import { Air, Radar, WarningAmber } from '@mui/icons-material';
 import { useTheme } from '@mui/styles';
 import { useIntl } from 'react-intl';
 import { css } from '@emotion/css';
@@ -28,6 +28,8 @@ import useCultureRouteFetch from './hooks/useCultureRouteFetch';
 import useBicycleRouteFetch from './hooks/useBicycleRouteFetch';
 import useSpeedLimitZoneFetch from './hooks/useSpeedLimitZoneFetch';
 import useParkingChargeZoneFetch from './hooks/useParkingChargeZoneFetch';
+import useAccessibilityZoneFetch from './hooks/useAccessibilityZoneFetch';
+import { accessibilityZoneCategories } from '../../components/MobilityPlatform/AccessibilityZones/utils/utils';
 import TitleBar from '../../components/TitleBar';
 import CityBikeInfo from './components/CityBikeInfo';
 import EmptyRouteList from './components/EmptyRouteList';
@@ -42,6 +44,12 @@ import StreetMaintenanceList from './components/StreetMaintenanceList';
 import MobilityToggleButton from './components/MobilityToggleButton';
 import AirMonitoringInfo from './components/AirMonitoringInfo';
 import SportsFacilitiesMaintenanceList from './components/SportsFacilitiesMaintenanceList';
+import AccessibilityZoneList from './components/AccessibilityZoneList';
+
+const accessibilityZoneListsInitial = accessibilityZoneCategories.reduce((acc, category) => {
+  acc[category.key] = false;
+  return acc;
+}, {});
 
 const MobilitySettingsView = ({ navigator }) => {
   const [pageTitle, setPageTitle] = useState(null);
@@ -65,6 +73,8 @@ const MobilitySettingsView = ({ navigator }) => {
   const [openFitnessTrailsList, setOpenFitnessTrailsList] = useState(false);
   const [openSportFacilitiesMaintenanceSettings, setOpenSportFacilitiesMaintenanceSettings] = useState(false);
   const [openSportFacilitiesMaintenanceSelectionList, setOpenSportFacilitiesMaintenanceSelectionList] = useState(false);
+  const [openSchoolAccessibilitySettings, setOpenSchoolAccessibilitySettings] = useState(false);
+  const [openAccessibilityZoneLists, setOpenAccessibilityZoneLists] = useState(accessibilityZoneListsInitial);
 
   const intl = useIntl();
   const theme = useTheme();
@@ -191,6 +201,8 @@ const MobilitySettingsView = ({ navigator }) => {
     showIceTracks,
     setShowIceTracks,
     isActiveSportsMaintenance,
+    accessibilityZoneSelections,
+    setAccessibilityZoneSelections,
   } = useMobilityPlatformContext();
 
   const locale = useSelector(state => state.user.locale);
@@ -273,10 +285,15 @@ const MobilitySettingsView = ({ navigator }) => {
     setOpenMobilityPlatform(true);
   }, [setOpenMobilityPlatform]);
 
-  const { sortedCultureRoutes, sortedLocalizedCultureRoutes } = useCultureRouteFetch(openWalkSettings, locale);
-  const { sortedBicycleRoutes } = useBicycleRouteFetch(openBicycleSettings, locale);
+  const {
+    sortedCultureRoutes, sortedLocalizedCultureRoutes, isLoaded: isCultureRoutesLoaded,
+  } = useCultureRouteFetch(openWalkSettings, locale);
+  const { sortedBicycleRoutes, isLoaded: isBicycleRoutesLoaded } = useBicycleRouteFetch(openBicycleSettings, locale);
   const { speedLimitListAsc } = useSpeedLimitZoneFetch(openCarSettings);
   const { parkingChargeZonesSorted } = useParkingChargeZoneFetch(openCarSettings);
+  const {
+    accessibilityZoneGroups, accessibilityZoneErrors, retryAccessibilityZoneFetch,
+  } = useAccessibilityZoneFetch(openAccessibilityZoneLists);
 
   const optionsPaavoTrails = {
     type_name: 'PaavonPolku',
@@ -295,9 +312,12 @@ const MobilitySettingsView = ({ navigator }) => {
     latlon: true,
   };
 
-  const { data: markedTrailsList } = useMobilityDataFetch(optionsPaavoTrails, openWalkSettings);
-  const { data: natureTrailsList } = useMobilityDataFetch(optionsNaturetTrails, openWalkSettings);
-  const { data: fitnessTrailsList } = useMobilityDataFetch(optionsFitnessTrails, openWalkSettings);
+  const { data: markedTrailsList, isLoaded: isMarkedTrailsLoaded } = useMobilityDataFetch(optionsPaavoTrails, openWalkSettings);
+  const { data: natureTrailsList, isLoaded: isNatureTrailsLoaded } = useMobilityDataFetch(optionsNaturetTrails, openWalkSettings);
+  const { data: fitnessTrailsList, isLoaded: isFitnessTrailsLoaded } = useMobilityDataFetch(
+    optionsFitnessTrails,
+    openWalkSettings,
+  );
 
   /** If direct link is used to navigate, open correct content view
    * @param {string} pathname
@@ -322,6 +342,8 @@ const MobilitySettingsView = ({ navigator }) => {
       setOpenRoadworkSettings(true);
     } else if (location.pathname.includes('sports-facilities')) {
       setOpenSportFacilitiesMaintenanceSettings(true);
+    } else if (location.pathname.includes('school-accessibility')) {
+      setOpenSchoolAccessibilitySettings(true);
     }
   }, [location]);
 
@@ -500,6 +522,27 @@ const MobilitySettingsView = ({ navigator }) => {
   }, [showSkiTrails, showIceTracks]);
 
   useEffect(() => {
+    if (accessibilityZoneSelections.length) {
+      setOpenSchoolAccessibilitySettings(true);
+      const otherSectionPaths = [
+        'walking', 'cycling', 'driving', 'scooters', 'boating', 'snowplows',
+        'transport', 'weather', 'roadworks', 'sports-facilities',
+      ];
+      if (!otherSectionPaths.some(path => location.pathname.includes(path))) {
+        setPageTitle(intl.formatMessage({ id: 'mobilityPlatform.menu.title.schoolAccessibility' }));
+        if (!location.pathname.includes('school-accessibility')) {
+          navigator.replace('mobilityPlatform', 'school-accessibility');
+        }
+      }
+      setOpenAccessibilityZoneLists(prevState => accessibilityZoneSelections.reduce(
+        (acc, curr) => ({ ...acc, [curr.category]: true }),
+        prevState,
+      ));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!showSkiTrails && !showIceTracks) {
       setOpenSportFacilitiesMaintenanceSelectionList(false);
       setSportsMaintenancePeriod(null);
@@ -632,6 +675,14 @@ const MobilitySettingsView = ({ navigator }) => {
     }
   };
 
+  const schoolAccessibilitySettingsToggle = () => {
+    setOpenSchoolAccessibilitySettings(current => !current);
+    if (!openSchoolAccessibilitySettings) {
+      navigator.push('mobilityPlatform', 'school-accessibility');
+      setPageTitle(intl.formatMessage({ id: 'mobilityPlatform.menu.title.schoolAccessibility' }));
+    }
+  };
+
   /** Reset page title if opened sections have been closed and page title is not initial value */
   useEffect(() => {
     if (
@@ -645,6 +696,7 @@ const MobilitySettingsView = ({ navigator }) => {
       && !openAirMonitoringSettings
       && !openRoadworkSettings
       && !openSportFacilitiesMaintenanceSettings
+      && !openSchoolAccessibilitySettings
       && pageTitle
     ) {
       setPageTitle(null);
@@ -660,6 +712,7 @@ const MobilitySettingsView = ({ navigator }) => {
     openAirMonitoringSettings,
     openRoadworkSettings,
     openSportFacilitiesMaintenanceSettings,
+    openSchoolAccessibilitySettings,
     pageTitle,
   ]);
 
@@ -1027,6 +1080,32 @@ const MobilitySettingsView = ({ navigator }) => {
   const hasTrailBeenSelected = (trailsData, id) => trailsData.some(item => item.id === id);
 
   /**
+   * Toggle accessibility zone list of a category. Selections of the category are removed when the list is closed.
+   * @param {string} categoryKey
+   */
+  const accessibilityZoneListToggle = categoryKey => {
+    if (openAccessibilityZoneLists[categoryKey]) {
+      setAccessibilityZoneSelections(prevState => prevState.filter(item => item.category !== categoryKey));
+    }
+    toggleObjectValue(categoryKey, openAccessibilityZoneLists, setOpenAccessibilityZoneLists);
+  };
+
+  /**
+   * Select or deselect an accessibility zone group.
+   * @param {Object} group
+   */
+  const setAccessibilityZoneState = group => {
+    setAccessibilityZoneSelections(prevState => (prevState.some(item => item.id === group.id)
+      ? prevState.filter(item => item.id !== group.id)
+      : [...prevState, group]));
+  };
+
+
+  const retryAccessibilityZoneGeometry = id => {
+    setAccessibilityZoneSelections(prevState => prevState.map(item => (item.id === id ? { ...item, geometryError: false } : item)));
+  };
+
+  /**
    * Update an array of objects containing selected marked trails.
    * @param {obj}
    */
@@ -1222,6 +1301,13 @@ const MobilitySettingsView = ({ navigator }) => {
       },
     ];
   })();
+
+  const accessibilityZoneControlTypes = accessibilityZoneCategories.map(category => ({
+    type: category.key,
+    msgId: category.msgId,
+    checkedValue: openAccessibilityZoneLists[category.key],
+    onChangeValue: () => accessibilityZoneListToggle(category.key),
+  }));
 
   /**
    * Control types for different user types
@@ -1625,11 +1711,11 @@ const MobilitySettingsView = ({ navigator }) => {
     />
   );
 
-  const renderSelectTrailText = (visibilityValue, obj, routeList) => {
+  const renderSelectTrailText = (visibilityValue, obj, routeList, isLoaded) => {
     const isObjValid = Object.keys(obj).length > 0;
     return (
       <StyledBorderBottom isVisible={visibilityValue}>
-        {visibilityValue && !isObjValid ? <EmptyRouteList route={routeList} /> : null}
+        {visibilityValue && !isObjValid ? <EmptyRouteList route={routeList} isLoading={!isLoaded} /> : null}
       </StyledBorderBottom>
     );
   };
@@ -1986,18 +2072,52 @@ const MobilitySettingsView = ({ navigator }) => {
     );
   };
 
+  const renderAccessibilityZoneCategories = () => (openSchoolAccessibilitySettings
+    ? accessibilityZoneCategories.map((category, index) => {
+      const controlType = accessibilityZoneControlTypes[index];
+      return (
+        <React.Fragment key={category.key}>
+          <StyledCheckBoxContainer>
+            <MobilityToggleButton
+              msgId={controlType.msgId}
+              checkedValue={controlType.checkedValue}
+              onChangeValue={controlType.onChangeValue}
+              selectionSize={accessibilityZoneControlTypes.length}
+            />
+          </StyledCheckBoxContainer>
+          <AccessibilityZoneList
+            openList={openAccessibilityZoneLists[category.key]}
+            items={accessibilityZoneGroups[category.key]}
+            itemsPerPage={10}
+            selections={accessibilityZoneSelections}
+            setState={setAccessibilityZoneState}
+            searchLabelId={category.searchMsgId}
+            loadError={accessibilityZoneErrors[category.key]}
+            onRetry={retryAccessibilityZoneFetch}
+            onRetryGeometry={retryAccessibilityZoneGeometry}
+          />
+        </React.Fragment>
+      );
+    })
+    : null);
+
   /** render section contents */
   const renderWalkSettings = () => (
     <>
       {renderSettings(openWalkSettings, walkingControlTypes)}
       <StyledBorderBottom isVisible={openCultureRouteList}>
-        {openCultureRouteList && !cultureRouteId ? <EmptyRouteList route={sortedCultureRoutes} /> : null}
+        {openCultureRouteList && !cultureRouteId ? (
+          <EmptyRouteList
+            route={locale === 'fi' ? sortedCultureRoutes : sortedLocalizedCultureRoutes}
+            isLoading={!isCultureRoutesLoaded}
+          />
+        ) : null}
       </StyledBorderBottom>
       {openCultureRouteList && (locale === 'en' || locale === 'sv')
         ? renderCultureRoutes(sortedLocalizedCultureRoutes)
         : null}
       {openCultureRouteList && locale === 'fi' ? renderCultureRoutes(sortedCultureRoutes) : null}
-      {renderSelectTrailText(openMarkedTrailsList, selectedMarkedTrails, markedTrailsList)}
+      {renderSelectTrailText(openMarkedTrailsList, selectedMarkedTrails, markedTrailsList, isMarkedTrailsLoaded)}
       <TrailList
         openList={openMarkedTrailsList}
         items={markedTrailsSorted}
@@ -2005,7 +2125,7 @@ const MobilitySettingsView = ({ navigator }) => {
         selectedTrails={selectedMarkedTrails}
         setTrailState={setMarkedTrailState}
       />
-      {renderSelectTrailText(openNatureTrailsList, selectedNatureTrails, natureTrailsTkuSorted)}
+      {renderSelectTrailText(openNatureTrailsList, selectedNatureTrails, natureTrailsTkuSorted, isNatureTrailsLoaded)}
       <TrailList
         openList={openNatureTrailsList}
         items={natureTrailsTkuSorted}
@@ -2013,7 +2133,12 @@ const MobilitySettingsView = ({ navigator }) => {
         selectedTrails={selectedNatureTrails}
         setTrailState={setNatureTrailState}
       />
-      {renderSelectTrailText(openFitnessTrailsList, selectedFitnessTrails, fitnessTrailsTkuSorted)}
+      {renderSelectTrailText(
+        openFitnessTrailsList,
+        selectedFitnessTrails,
+        fitnessTrailsTkuSorted,
+        isFitnessTrailsLoaded,
+      )}
       <TrailList
         openList={openFitnessTrailsList}
         items={fitnessTrailsTkuSorted}
@@ -2029,7 +2154,9 @@ const MobilitySettingsView = ({ navigator }) => {
     <>
       {renderSettings(openBicycleSettings, bicycleControlTypes)}
       <StyledBorderBottom isVisible={openBicycleRouteList}>
-        {openBicycleRouteList && !bicycleRouteName ? <EmptyRouteList route={sortedBicycleRoutes} /> : null}
+        {openBicycleRouteList && !bicycleRouteName ? (
+          <EmptyRouteList route={sortedBicycleRoutes} isLoading={!isBicycleRoutesLoaded} />
+        ) : null}
       </StyledBorderBottom>
       {renderBicycleRoutes(sortedBicycleRoutes)}
       {renderInfoTexts(infoTextsCycling)}
@@ -2083,6 +2210,10 @@ const MobilitySettingsView = ({ navigator }) => {
       {renderSettings(openPublicTransportSettings, publicTransportControlTypes)}
       {renderInfoTexts(infoTextsPublicTransport)}
     </>
+  );
+
+  const renderSchoolAccessibilitySettings = () => (
+    <>{renderAccessibilityZoneCategories()}</>
   );
 
   const renderAirMonitoringSettings = () => (
@@ -2149,6 +2280,13 @@ const MobilitySettingsView = ({ navigator }) => {
       icon: <ReactSVG src={iconPublicTransport} className={iconClass} />,
       onClick: publicTransportSettingsToggle,
       setState: openPublicTransportSettings,
+    },
+    {
+      component: renderSchoolAccessibilitySettings(),
+      title: intl.formatMessage({ id: 'mobilityPlatform.menu.title.schoolAccessibility' }),
+      icon: renderIcon(<Radar fontSize="large" />),
+      onClick: schoolAccessibilitySettingsToggle,
+      setState: openSchoolAccessibilitySettings,
     },
     {
       component: renderScooterSettings(),

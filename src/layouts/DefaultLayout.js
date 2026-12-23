@@ -2,8 +2,6 @@ import PropTypes from 'prop-types';
 import React, { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { Typography } from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
 import MapView from '../views/MapView';
 import config from '../../config';
 import ViewRouter from './components/ViewRouter';
@@ -184,18 +182,21 @@ const DefaultLayout = (props) => {
                   <ViewRouter />
                 </div>
               </main>
-              <Typography style={visuallyHidden}>{intl.formatMessage({ id: 'map.ariaLabel' })}</Typography>
-              <div
-                aria-hidden
-                tabIndex={-1}
+              <section
+                aria-label={intl.formatMessage({ id: 'map' })}
+                aria-hidden={!!settingsToggled}
+                inert={settingsToggled ? '' : undefined}
                 style={styles.map}
               >
+                <h2 className="sr-only">
+                  <FormattedMessage id="map.heading" />
+                </h2>
                 <MapView
                   sidebarHidden={sidebarHidden}
                   toggleSidebar={toggleSidebar}
                   isMobile={!!isMobile}
                 />
-              </div>
+              </section>
             </div>
 
             {isMobile ? (

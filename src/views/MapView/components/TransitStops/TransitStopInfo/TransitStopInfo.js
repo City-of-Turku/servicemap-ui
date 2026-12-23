@@ -53,25 +53,25 @@ const TransitStopInfo = ({
     let icon;
     switch (stop.vehicleType) {
       case 3: // Bus stops
-        icon = <span className={`${classes.infoIcon} ${classes.busIconColor} icon-icon-hsl-bus`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.busIconColor} icon-icon-hsl-bus`} aria-hidden="true" />;
         break;
       case 0: // Tram stops
-        icon = <span className={`${classes.infoIcon} ${classes.tramIconColor} icon-icon-hsl-tram`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.tramIconColor} icon-icon-hsl-tram`} aria-hidden="true" />;
         break;
       case 109: // Train stops
-        icon = <span className={`${classes.infoIcon} ${classes.trainIconColor} icon-icon-hsl-train`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.trainIconColor} icon-icon-hsl-train`} aria-hidden="true" />;
         break;
       case 1: // Subway stops
-        icon = <span className={`${classes.infoIcon} ${classes.metroIconColor} icon-icon-hsl-metro`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.metroIconColor} icon-icon-hsl-metro`} aria-hidden="true" />;
         break;
       case 4: // Ferry stops
-        icon = <span className={`${classes.infoIcon} ${classes.ferryIconColor} icon-icon-hsl-ferry`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.ferryIconColor} icon-icon-hsl-ferry`} aria-hidden="true" />;
         break;
       case -999:
-        icon = <span className={`${classes.infoIcon} ${isExternalTheme ? classes.busIconColorDark : classes.busIconColor} icon-icon-hsl-bus`} />;
+        icon = <span className={`${classes.infoIcon} ${isExternalTheme ? classes.busIconColorDark : classes.busIconColor} icon-icon-hsl-bus`} aria-hidden="true" />;
         break;
       default:
-        icon = <span className={`${classes.infoIcon} ${classes.busIconColor} icon-icon-hsl-bus`} />;
+        icon = <span className={`${classes.infoIcon} ${classes.busIconColor} icon-icon-hsl-bus`} aria-hidden="true" />;
         break;
     }
 
@@ -104,13 +104,13 @@ const TransitStopInfo = ({
   };
 
   return (
-    <div aria-hidden className={classes.transitInfoContainer}>
+    <div className={classes.transitInfoContainer}>
       <ButtonBase onClick={() => onCloseClick()} className={classes.closeButton}>
         <Typography className={classes.closeText}><FormattedMessage id="general.close" /></Typography>
         <Close className={classes.infoIcon} />
       </ButtonBase>
       <div className={classes.transitInfoTitle}>
-        <Typography className={classes.bold}>
+        <Typography component="h3" className={classes.bold}>
           {typeof stop.name === 'object' ? getLocaleText(stop.name) : stop.name}
         </Typography>
         {getAccessibilityIcon(stopData.wheelchair)}

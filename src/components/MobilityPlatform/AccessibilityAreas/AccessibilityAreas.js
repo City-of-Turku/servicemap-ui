@@ -21,6 +21,8 @@ import {
 import { isEmbed } from '../../../utils/path';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
 import AccessibilityAreasContent from './components/AccessibilityAreasContent';
+import { isTransportType, walkingDashArray } from '../AccessibilityZones/utils/utils';
+import AccessibleMarker from '../../AccessibleMarker';
 
 /**
  * Displays school accessibility areas on the map in polygon format.
@@ -36,28 +38,25 @@ const AccessibilityAreas = () => {
   const embedded = isEmbed({ url: url.toString() });
 
   const map = useMap();
-  const { Marker, Polygon, Popup } = global.rL;
+  const { Polygon, Popup } = global.rL;
   const { icon } = global.L;
 
-  const walk = 'kävely';
-  const bicycle = 'pyöräily';
-
-  const blueOptions = blueOptionsBase({ weight: 5, dashArray: '12 6 3', fillOpacity: '0' });
+  const blueOptions = blueOptionsBase({ weight: 5, dashArray: walkingDashArray, fillOpacity: '0' });
   const greenOptions = greenOptionsBase({ weight: 5, fillOpacity: '0' });
   const blackOptions = blackOptionsBase({ weight: 5 });
   const whiteOptionsDashed = whiteOptionsBase({
     fillOpacity: '0.1',
     weight: 5,
-    dashArray: '12 6 3',
+    dashArray: walkingDashArray,
   });
   const whiteOptionsSolid = whiteOptionsBase({
     fillOpacity: '0.1',
     weight: 5,
   });
 
-  const getPathOptions = transportType => {
-    const isWalk = transportType.includes(walk);
-    const isBicycle = transportType.includes(bicycle);
+  const getPathOptions = item => {
+    const isWalk = isTransportType(item, 'walking');
+    const isBicycle = isTransportType(item, 'cycling');
     if (!useContrast && isWalk) {
       return blueOptions;
     }
@@ -76,8 +75,8 @@ const AccessibilityAreas = () => {
   const walkingAreaIcon = icon(createIcon(useContrast ? walkingIconBw : walkingIcon, true));
   const cyclingAreaIcon = icon(createIcon(useContrast ? cyclingIconBw : cyclingIcon, true));
 
-  const getCorrectIcon = transportType => {
-    if (transportType?.includes(walk)) {
+  const getCorrectIcon = item => {
+    if (isTransportType(item, 'walking')) {
       return walkingAreaIcon;
     }
     return cyclingAreaIcon;
@@ -87,10 +86,10 @@ const AccessibilityAreas = () => {
   const paramValueWalk = url.searchParams.get('accessibility_areas_walk') === '1';
   const paramValueBicycle = url.searchParams.get('accessibility_areas_bicycle') === '1';
   const filteredAreasWalking = accessibilityAreasData.filter(
-    item => item.extra?.kohde_ID === unitId && item?.extra?.kulkumuoto?.includes(walk),
+    item => item.extra?.kohde_ID === unitId && isTransportType(item, 'walking'),
   );
   const filteredAreasCycling = accessibilityAreasData.filter(
-    item => item.extra?.kohde_ID === unitId && item?.extra?.kulkumuoto?.includes(bicycle),
+    item => item.extra?.kohde_ID === unitId && isTransportType(item, 'cycling'),
   );
   const renderAll = setRender(paramValue, embedded, showAccessibilityAreas.all, accessibilityAreasData, isDataValid);
   const renderWalking = setRender(
@@ -130,9 +129,13 @@ const AccessibilityAreas = () => {
 
   const renderMarkers = (showData, data) => (showData
     ? data.map(item => (
-      <Marker
+      <AccessibleMarker
         key={item.id}
-        icon={getCorrectIcon(item.extra.kulkumuoto)}
+        typeId={isTransportType(item, 'walking')
+          ? 'mobilityPlatform.marker.accessibilityArea.walking'
+          : 'mobilityPlatform.marker.accessibilityArea.cycling'}
+        name={{ fi: item.name_fi, sv: item.name_sv, en: item.name_en }}
+        icon={getCorrectIcon(item)}
         position={getSingleCoordinates(item.geometry_coords)}
       >
         <StyledPopupWrapper>
@@ -142,13 +145,13 @@ const AccessibilityAreas = () => {
             </StyledPopupInner>
           </Popup>
         </StyledPopupWrapper>
-      </Marker>
+      </AccessibleMarker>
     ))
     : null);
 
   const renderPolygons = (showData, data) => (showData
     ? data.map(item => (
-      <Polygon key={item.id} pathOptions={getPathOptions(item.extra.kulkumuoto)} positions={item.geometry_coords}>
+      <Polygon key={item.id} pathOptions={getPathOptions(item)} positions={item.geometry_coords}>
         <StyledPopupWrapper>
           <Popup>
             <StyledPopupInner>

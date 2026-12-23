@@ -14,6 +14,12 @@ export default {
       lineHeight: '30px',
       padding: 0,
       pointerEvents: 'auto',
+      // Zoom button at the zoom limit, styled like Leaflet's disabled zoom control
+      '&[aria-disabled="true"]': {
+        backgroundColor: '#f4f4f4',
+        color: '#bbb',
+        cursor: 'default',
+      },
     },
   },
   top: {

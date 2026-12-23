@@ -1,15 +1,22 @@
 import React from 'react';
 import { PropTypes } from 'prop-types';
 import { StyledPopupWrapper, StyledPopupInner } from '../styled/styled';
+import AccessiblePolygon from '../AccessiblePolygon';
 
+/**
+ * Area with a popup. The popup also opens from a keyboard accessible marker inside the area,
+ * named with typeId and name, e.g. "Venesatama, Ruissalon venesatama".
+ */
 const PolygonComponent = ({
-  item, useContrast, pathOptions, children,
+  item, useContrast, pathOptions, typeId, name, children,
 }) => {
-  const { Polygon, Popup } = global.rL;
+  const { Popup } = global.rL;
 
   return (
-    <Polygon
+    <AccessiblePolygon
       key={item.id}
+      typeId={typeId}
+      name={name}
       pathOptions={pathOptions}
       positions={item.geometry_coords}
       eventHandlers={{
@@ -26,7 +33,7 @@ const PolygonComponent = ({
           <StyledPopupInner>{children}</StyledPopupInner>
         </Popup>
       </StyledPopupWrapper>
-    </Polygon>
+    </AccessiblePolygon>
   );
 };
 
@@ -36,6 +43,10 @@ PolygonComponent.propTypes = {
     geometry_coords: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number))),
   }).isRequired,
   useContrast: PropTypes.bool,
+  /** Translation id of the area type, used in the accessible name of the area's marker */
+  typeId: PropTypes.string.isRequired,
+  /** Area name used in the accessible name of the area's marker, as a string or a { fi, sv, en } object */
+  name: PropTypes.oneOfType([PropTypes.string, PropTypes.objectOf(PropTypes.string)]),
   pathOptions: PropTypes.shape({
     color: PropTypes.string,
     weight: PropTypes.number,
@@ -45,6 +56,7 @@ PolygonComponent.propTypes = {
 
 PolygonComponent.defaultProps = {
   useContrast: false,
+  name: null,
   children: null,
 };
 

@@ -1,7 +1,7 @@
 import { ButtonBase, Typography } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
@@ -11,10 +11,13 @@ import routeUnitIconBw from 'servicemap-ui-turku/assets/icons/contrast/icons-ico
 import { useMobilityPlatformContext } from '../../../../../context/MobilityPlatformContext';
 import { useAccessibleMap } from '../../../../../redux/selectors/settings';
 import { createIcon } from '../../../utils/utils';
+import { getCultureRouteUnits } from '../../cultureRouteUtils';
 import useLocaleText from '../../../../../utils/useLocaleText';
+import AccessibleMarker from '../../../../AccessibleMarker';
 
 const CultureRouteUnits = ({ cultureRouteUnits }) => {
-  const { cultureRouteId } = useMobilityPlatformContext();
+  const { cultureRouteId, cultureRouteUnitToShow, setCultureRouteUnitToShow } = useMobilityPlatformContext();
+  const markerRefs = useRef({});
 
   const intl = useIntl();
 
@@ -22,7 +25,7 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
   const getLocaleText = useLocaleText();
   const map = useMap();
 
-  const { Marker, Popup } = global.rL;
+  const { Popup } = global.rL;
   const { icon } = global.L;
 
   const useContrast = useSelector(useAccessibleMap);
@@ -35,14 +38,20 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
     }
   };
 
-  const filterRouteUnits = data => {
-    if (data && data.length > 0) {
-      return data.filter(item => item.mobile_unit_group.id === cultureRouteId);
-    }
-    return [];
-  };
+  const activeCultureRouteUnits = getCultureRouteUnits(cultureRouteUnits, cultureRouteId);
 
-  const activeCultureRouteUnits = filterRouteUnits(cultureRouteUnits);
+  useEffect(() => {
+    if (!cultureRouteUnitToShow) return;
+    const marker = markerRefs.current[cultureRouteUnitToShow];
+    if (!marker) {
+      if (activeCultureRouteUnits.length > 0) setCultureRouteUnitToShow(null);
+      return;
+    }
+    setCultureRouteUnitToShow(null);
+    map.invalidateSize();
+    marker.openPopup();
+    marker.getElement()?.focus({ preventScroll: true });
+  }, [cultureRouteUnitToShow, activeCultureRouteUnits.length, setCultureRouteUnitToShow, map]);
 
   /**
    * Returns description based on locale
@@ -95,14 +104,26 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
   return (activeCultureRouteUnits
           && activeCultureRouteUnits.length > 0 ? (
       activeCultureRouteUnits.map(item => (
-        <Marker key={item.id} icon={customIcon} position={[item.geometry_coords.lat, item.geometry_coords.lon]}>
+        <AccessibleMarker
+          key={item.id}
+          ref={marker => {
+            markerRefs.current[item.id] = marker;
+          }}
+          typeId="mobilityPlatform.marker.cultureRouteUnit"
+          name={{ fi: item.name, sv: item.name_sv, en: item.name_en }}
+          icon={customIcon}
+          position={[item.geometry_coords.lat, item.geometry_coords.lon]}
+        >
           <Popup closeButton={false} maxHeight={400} className="culture-route-unit-popup">
             <StyledContent>
               <StyledHeader>
                 <Typography variant="subtitle1" component="h3">
                   {getRouteUnitName(item.name, item.name_en, item.name_sv)}
                 </Typography>
-                <StyledButton onClick={() => closePopup()}>
+                <StyledButton
+                  aria-label={intl.formatMessage({ id: 'general.close' })}
+                  onClick={() => closePopup()}
+                >
                   <StyledCloseIcon />
                 </StyledButton>
               </StyledHeader>
@@ -115,7 +136,7 @@ const CultureRouteUnits = ({ cultureRouteUnits }) => {
               </div>
             </StyledContent>
           </Popup>
-        </Marker>
+        </AccessibleMarker>
       ))
     ) : null
   );

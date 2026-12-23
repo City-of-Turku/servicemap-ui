@@ -1,19 +1,19 @@
 /* eslint-disable global-require, no-use-before-define */
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { useMapEvents } from 'react-leaflet';
 import TransitStopInfo from './TransitStopInfo';
+import createTransitIcon from './createTransitIcon';
 import { fetchStops } from '../../utils/transitFetch';
-import { transitIconSize } from '../../config/mapConfig';
 import config from '../../../../../config';
 import { isEmbed } from '../../../../utils/path';
 import useMobileStatus from '../../../../utils/isMobile';
 import { useMobilityPlatformContext } from '../../../../context/MobilityPlatformContext';
+import AccessibleMarker from '../../../../components/AccessibleMarker';
 
 const TransitStops = ({ mapObject, classes }) => {
   const isMobile = useMobileStatus();
-  const { Marker, Popup } = global.rL;
+  const { Popup } = global.rL;
 
   const [transitStops, setTransitStops] = useState([]);
   // const [rentalBikeStations, setRentalBikeStations] = useState([]);
@@ -73,58 +73,17 @@ const TransitStops = ({ mapObject, classes }) => {
     }
   }, []); */
 
-  const getTransitIcon = type => {
-    const { divIcon } = require('leaflet');
-    let icon;
-
-    switch (type) {
-      case 3: // Bus stops
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.busIconColor} icon-icon-hsl-bus`} />;
-        break;
-      case 0: // Tram stops
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.tramIconColor} icon-icon-hsl-tram`} />;
-        break;
-      case 109: // Train stops
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.trainIconColor} icon-icon-hsl-train`} />;
-        break;
-      case 1: // Subway stops
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.metroIconColor} icon-icon-hsl-metro`} />;
-        break;
-      case 7: // Bike stations
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.bikeIconColor} icon-icon-hsl-bike`} />;
-        break;
-      case 4: // Ferry stops
-        icon = <spanz aria-hidden className={`${classes.transitIconMap} ${classes.ferryIconColor} icon-icon-hsl-ferry`} />;
-        break;
-      case -999:
-        icon = (
-          <span
-            aria-hidden
-            className={`${classes.transitIconMap} ${
-              isExternalTheme ? classes.busIconColorDark : classes.busIconColor
-            } icon-icon-hsl-bus`}
-          />
-        );
-        break;
-      default:
-        icon = <span aria-hidden className={`${classes.transitIconMap} ${classes.busIconColor} icon-icon-hsl-bus`} />;
-        break;
-    }
-
-    return divIcon({
-      html: renderToStaticMarkup(
-        <>
-          <span aria-hidden className={`${classes.transitBackground} icon-icon-hsl-background`} />
-          {icon}
-        </>,
-      ),
-      iconSize: [transitIconSize, transitIconSize],
-      popupAnchor: [0, -13],
-    });
-  };
+  const getTransitIcon = type => createTransitIcon(type, classes, isExternalTheme);
 
   const closePopup = () => {
     map.closePopup();
+  };
+
+  const stopTypeIds = {
+    0: 'map.marker.tramStop',
+    1: 'map.marker.metroStation',
+    4: 'map.marker.ferryPier',
+    109: 'map.marker.trainStation',
   };
 
   if (!showTransitStops()) return null;
@@ -133,21 +92,20 @@ const TransitStops = ({ mapObject, classes }) => {
     showTransitStops() ? transitStops.map(stop => {
       const icon = getTransitIcon(stop.vehicleType);
       return (
-        <Marker
+        <AccessibleMarker
+          typeId={stopTypeIds[stop.vehicleType] || 'map.marker.busStop'}
+          name={stop.name}
           icon={icon}
           key={stop.name.fi + stop.gtfsId}
           position={[stop.lat, stop.lon]}
-          keyboard={false}
         >
-          <div aria-hidden>
-            <Popup closeButton={false} className="popup" autoPan={false}>
-              <TransitStopInfo
-                stop={stop}
-                onCloseClick={() => closePopup()}
-              />
-            </Popup>
-          </div>
-        </Marker>
+          <Popup closeButton={false} className="popup" autoPan={false}>
+            <TransitStopInfo
+              stop={stop}
+              onCloseClick={() => closePopup()}
+            />
+          </Popup>
+        </AccessibleMarker>
       );
     }) : null
   );

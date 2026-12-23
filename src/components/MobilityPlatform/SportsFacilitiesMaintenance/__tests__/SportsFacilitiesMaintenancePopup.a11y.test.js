@@ -36,7 +36,7 @@ describe('Sports facilities maintenance popup (a11y structure)', () => {
         <p>Child</p>
       </SportsFacilityPopupFrame>,
     );
-    const heading = screen.getByRole('heading', { level: 4, name: 'Test latu' });
+    const heading = screen.getByRole('heading', { level: 3, name: 'Test latu' });
     expect(heading).toBeInTheDocument();
     expect(heading.id).toBeTruthy();
     const region = heading.closest('section');
@@ -55,7 +55,7 @@ describe('Sports facilities maintenance popup (a11y structure)', () => {
     renderWithIntl(
       <IceDescriptionSection title="Kuvaus" rawHtml="<p>Sisältö</p>" />,
     );
-    const subheading = screen.getByRole('heading', { level: 5, name: 'Kuvaus' });
+    const subheading = screen.getByRole('heading', { level: 4, name: 'Kuvaus' });
     expect(subheading).toBeInTheDocument();
     const region = subheading.closest('section');
     expect(region).toHaveAttribute('aria-labelledby', subheading.id);

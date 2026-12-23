@@ -11,9 +11,6 @@ import {
 import PolygonComponent from '../../../PolygonComponent';
 import TextContent from '../../../TextContent';
 
-/**
- * Displays speed limit areas of scooters on the map in polygon format.
- */
 
 const SpeedLimitAreas = () => {
   const options = {
@@ -47,6 +44,7 @@ const SpeedLimitAreas = () => {
           item={item}
           useContrast={useContrast}
           pathOptions={pathOptions}
+          typeId="mobilityPlatform.marker.scooterSpeedLimitArea"
         >
           <TextContent
             titleId="mobilityPlatform.content.scooters.speedLimitAreas.title"

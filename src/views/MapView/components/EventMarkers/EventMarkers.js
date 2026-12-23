@@ -14,6 +14,7 @@ import formatEventDate from '../../../../utils/events';
 import { generatePath, isEmbed } from '../../../../utils/path';
 import useLocaleText from '../../../../utils/useLocaleText';
 import { drawMarkerIcon } from '../../utils/drawIcon';
+import AccessibleMarker from '../../../../components/AccessibleMarker';
 
 
 const EventMarkers = ({ searchData, classes, navigator }) => {
@@ -24,7 +25,7 @@ const EventMarkers = ({ searchData, classes, navigator }) => {
   const theme = useSelector(state => state.user.theme);
   const intl = useIntl();
   const map = useMap();
-  const { Marker, Popup } = global.rL;
+  const { Popup } = global.rL;
   const searchParams = parseSearchParams(location.search);
 
   const [unitData, setUnitData] = useState([]);
@@ -102,9 +103,11 @@ const EventMarkers = ({ searchData, classes, navigator }) => {
       const streetAddress = getAddressFromUnit(unit, getLocaleText, intl);
       const eventList = unit.events;
       return (
-        <Marker
+        <AccessibleMarker
           key={unit.id}
-          icon={drawMarkerIcon(theme === 'dark', `unit-marker-${unit.id}`, null, [0, -15])}
+          typeId="unit.events"
+          name={unit.name}
+          icon={drawMarkerIcon(theme === 'dark', `unit-marker-${unit.id}`)}
           onMouseOver={(e) => { e.target.openPopup(); }}
           position={[
             unit.location.coordinates[1],
@@ -115,7 +118,7 @@ const EventMarkers = ({ searchData, classes, navigator }) => {
             <div className={classes.popupContainer}>
               <div className={classes.popupTopArea}>
                 <div className={classes.popoupTitleArea}>
-                  <Typography className={classes.unitTooltipTitle}>
+                  <Typography component="h3" className={classes.unitTooltipTitle}>
                     {getLocaleText(unit.name)}
                   </Typography>
                   <ButtonBase onClick={() => closePopup()} className={classes.popupCloseButton}>
@@ -148,7 +151,7 @@ const EventMarkers = ({ searchData, classes, navigator }) => {
               </List>
             </div>
           </Popup>
-        </Marker>
+        </AccessibleMarker>
       );
     })
   );

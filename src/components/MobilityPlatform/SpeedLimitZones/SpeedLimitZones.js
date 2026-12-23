@@ -1,5 +1,6 @@
 import { useSelector } from 'react-redux';
 import React from 'react';
+import { useIntl } from 'react-intl';
 import { useMobilityPlatformContext } from '../../../context/MobilityPlatformContext';
 import { useAccessibleMap } from '../../../redux/selectors/settings';
 import { isDataValid, whiteOptionsBase } from '../utils/utils';
@@ -10,6 +11,7 @@ const SpeedLimitZones = () => {
   const { showSpeedLimitZones, speedLimitSelections, speedLimitZones } = useMobilityPlatformContext();
 
   const useContrast = useSelector(useAccessibleMap);
+  const intl = useIntl();
 
   const filterZones = (data) => {
     if (data && data.length > 0) {
@@ -101,6 +103,11 @@ const SpeedLimitZones = () => {
             item={item}
             useContrast={useContrast}
             pathOptions={getPathOptions(item.extra.speed_limit)}
+            typeId="mobilityPlatform.content.speedLimitZones.area"
+            name={intl.formatMessage(
+              { id: 'mobilityPlatform.content.speedLimitZones.suffix' },
+              { curr: item.extra.speed_limit },
+            )}
           >
             <SpeedLimitZonesContent item={item} />
           </PolygonComponent>

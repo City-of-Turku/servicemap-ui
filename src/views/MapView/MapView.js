@@ -30,6 +30,8 @@ import MapUtility from './utils/mapUtility';
 import Util from '../../utils/mapUtility';
 import HideSidebarButton from './components/HideSidebarButton';
 import PanControl from './components/PanControl';
+import AccessibleMapPopups from './components/AccessibleMapPopups';
+import MapContentDescription from './components/MapContentDescription';
 import TransitStops from './components/TransitStops';
 import UserMarker from './components/UserMarker';
 import adjustControlElements from './utils';
@@ -39,8 +41,10 @@ import { getStatisticalDistrictUnitsState } from '../../redux/selectors/statisti
 import SimpleStatisticalComponent from './components/StatisticalDataMapInfo';
 
 if (global.window) {
-  require('leaflet');
+  const L = require('leaflet');
   require('leaflet.markercluster');
+  // Leaflet 1.9 defaults alt to 'Marker'; keep icons decorative unless labelled.
+  L.Marker.mergeOptions({ alt: '' });
   global.rL = require('react-leaflet');
 }
 
@@ -75,6 +79,7 @@ const MapView = (props) => {
     navigator,
     findUserLocation,
     userLocation,
+    userLocationAllowed,
     locale,
     measuringMode,
     toggleSidebar,
@@ -87,6 +92,8 @@ const MapView = (props) => {
   const [mapElement, setMapElement] = useState(null);
   const [prevMap, setPrevMap] = useState(null);
   const [mapUtility, setMapUtility] = useState(null);
+  // Text descriptions of the map content are rendered here, before the map
+  const [mapContentDescriptionContainer, setMapContentDescriptionContainer] = useState(null);
   const [measuringMarkers, setMeasuringMarkers] = useState([]);
   const [measuringLine, setMeasuringLine] = useState([]);
 
@@ -96,6 +103,15 @@ const MapView = (props) => {
   const statisticalDistrictFetch = useSelector(getStatisticalDistrictUnitsState);
 
   const unitData = useMapUnits();
+
+  // Leaflet's container is focusable but unnamed, so SRs read all marker labels as its name.
+  // The section is already the landmark, so use group.
+  useEffect(() => {
+    if (!mapElement) return;
+    const container = mapElement.getContainer();
+    container.setAttribute('role', 'group');
+    container.setAttribute('aria-label', intl.formatMessage({ id: 'map' }));
+  }, [mapElement, intl.locale]);
 
   // This unassigned selector is used to trigger re-render after events are fetched
   useSelector(state => getSelectedUnitEvents(state));
@@ -148,7 +164,6 @@ const MapView = (props) => {
     if (!embedded) {
       findUserLocation();
     }
-    // Hide zoom control amd attribution from screen readers
     setTimeout(() => {
       adjustControlElements(embedded);
     }, 1);
@@ -249,14 +264,17 @@ const MapView = (props) => {
     } else if (districtViewFetching) {
       showLoadingReducer = districtUnitsFetch;
     }
-    const userLocationAriaLabel = intl.formatMessage({ id: !userLocation ? 'location.notAllowed' : 'location.center' });
+    const userLocationAriaLabel = intl.formatMessage({ id: 'location.center' });
+    const userLocationUnavailableText = !userLocation && userLocationAllowed !== null
+      ? intl.formatMessage({ id: userLocationAllowed ? 'location.notFound' : 'location.notAllowed' })
+      : null;
     const eventSearch = parseSearchParams(location.search).events;
     const defaultBounds = parseSearchParams(location.search).bbox;
 
     return (
       <>
+        <div ref={setMapContentDescriptionContainer} />
         <MapContainer
-          tap={false} // This should fix leaflet safari double click bug
           preferCanvas
           className={`${classes.map} ${embedded ? classes.mapNoSidebar : ''} `}
           key={mapObject.options.name}
@@ -361,11 +379,11 @@ const MapView = (props) => {
                 /* Custom user location map button */
                   <div key="userLocation" className="UserLocation">
                     <ButtonBase
-                      aria-hidden
                       aria-label={userLocationAriaLabel}
-                      disabled={!userLocation}
+                      aria-describedby={userLocationUnavailableText ? 'user-location-unavailable' : undefined}
+                      aria-disabled={!userLocation}
                       className={`${classes.showLocationButton} ${!userLocation ? classes.locationDisabled : ''}`}
-                      onClick={() => focusOnUser()}
+                      onClick={userLocation ? () => focusOnUser() : undefined}
                       focusVisibleClassName={classes.locationButtonFocus}
                     >
                       {userLocation
@@ -373,6 +391,9 @@ const MapView = (props) => {
                         : <LocationDisabled className={classes.showLocationIcon} />
                   }
                     </ButtonBase>
+                    {userLocationUnavailableText && (
+                      <span id="user-location-unavailable" hidden>{userLocationUnavailableText}</span>
+                    )}
                   </div>
                 ) : null}
 
@@ -382,7 +403,10 @@ const MapView = (props) => {
             : null}
           <CoordinateMarker position={getCoordinatesFromUrl()} />
           <EmbeddedActions />
-          <MobilityPlatformMapView mapObject={mapObject} />
+          <AccessibleMapPopups />
+          <MapContentDescription container={mapContentDescriptionContainer}>
+            <MobilityPlatformMapView mapObject={mapObject} />
+          </MapContentDescription>
         </MapContainer>
       </>
     );
@@ -409,6 +433,7 @@ MapView.propTypes = {
   settings: PropTypes.objectOf(PropTypes.any).isRequired,
   unitsLoading: PropTypes.bool,
   userLocation: PropTypes.objectOf(PropTypes.any),
+  userLocationAllowed: PropTypes.bool,
   locale: PropTypes.string.isRequired,
   measuringMode: PropTypes.bool.isRequired,
   toggleSidebar: PropTypes.func,
@@ -426,5 +451,6 @@ MapView.defaultProps = {
   toggleSidebar: null,
   sidebarHidden: false,
   userLocation: null,
+  userLocationAllowed: null,
   disableInteraction: false,
 };

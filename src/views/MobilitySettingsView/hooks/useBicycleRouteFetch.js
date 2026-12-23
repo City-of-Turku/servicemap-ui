@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
 import { fetchBicycleRouteNames } from '../../../components/MobilityPlatform/mobilityPlatformRequests/mobilityPlatformRequests';
+import useAbortableFetch from '../../../components/MobilityPlatform/utils/useAbortableFetch';
 
 const useBicycleRouteFetch = (showData, locale) => {
-  const [bicycleRoutesData, setBicycleRoutesData] = useState([]);
+  const { data: bicycleRoutesData, isLoaded } = useAbortableFetch(fetchBicycleRouteNames, showData);
 
   const nameKeys = {
     fi: 'name_fi',
@@ -15,18 +15,9 @@ const useBicycleRouteFetch = (showData, locale) => {
     sensivity: 'base',
   }));
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    if (showData) {
-      fetchBicycleRouteNames(setBicycleRoutesData, signal);
-    }
-    return () => controller.abort();
-  }, [showData]);
-
   const sortedBicycleRoutes = sortRoutes(bicycleRoutesData);
 
-  return { sortedBicycleRoutes };
+  return { sortedBicycleRoutes, isLoaded };
 };
 
 export default useBicycleRouteFetch;

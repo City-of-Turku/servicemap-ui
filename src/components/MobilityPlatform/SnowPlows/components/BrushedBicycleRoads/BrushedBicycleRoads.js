@@ -1,11 +1,13 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { useMap } from 'react-leaflet';
 import { useSelector } from 'react-redux';
 import { useMobilityPlatformContext } from '../../../../../context/MobilityPlatformContext';
+import { useMapContentDescription } from '../../../../../context/MapContentDescriptionContext';
 import { useAccessibleMap } from '../../../../../redux/selectors/settings';
 import useMobilityDataFetch from '../../../utils/useMobilityDataFetch';
-import { isDataValid, fitPolygonsToBounds } from '../../../utils/utils';
+import { isDataValid, fitPolygonsToBounds, getLineLengthKm } from '../../../utils/utils';
 
 /* Display brush sanded and brush salted bicycle roads */
 
@@ -62,6 +64,30 @@ const BrushedBicycleRoads = () => {
   const { data: brushSandedRoutes } = useMobilityDataFetch(optionsBrushSanded, showBrushSandedRoute);
   const renderBrushSandedData = isDataValid(showBrushSandedRoute, brushSandedRoutes);
   const renderBrushSaltedData = isDataValid(showBrushSaltedRoute, brushSaltedRoutes);
+
+  const intl = useIntl();
+
+  const getDescription = (data, titleId) => {
+    const length = data.reduce((acc, item) => acc + getLineLengthKm(item.geometry_coords), 0);
+    return {
+      title: intl.formatMessage({ id: titleId }),
+      details: [{
+        text: intl.formatMessage(
+          { id: 'map.content.lineCount' },
+          { count: data.length, length: intl.formatNumber(length, { maximumFractionDigits: 1 }) },
+        ),
+      }],
+    };
+  };
+
+  useMapContentDescription(
+    'brushSandedRoute',
+    renderBrushSandedData ? getDescription(brushSandedRoutes, 'mobilityPlatform.menu.show.brushSandedRoute') : null,
+  );
+  useMapContentDescription(
+    'brushSaltedRoute',
+    renderBrushSaltedData ? getDescription(brushSaltedRoutes, 'mobilityPlatform.menu.show.brushSaltedRoute') : null,
+  );
 
   useEffect(() => {
     fitPolygonsToBounds(renderBrushSandedData, brushSandedRoutes, map);

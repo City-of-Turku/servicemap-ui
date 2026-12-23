@@ -90,11 +90,12 @@ const PrintView = ({
           current instanceof global.L.MarkerCluster
           || current instanceof global.L.Marker
         )
-        // Only unit markers and clusters
+        // Only unit markers, clusters and other markers marked as printable
         && cl
         && (
           cl.contains('unitMarker')
           || cl.contains('unitClusterMarker')
+          || cl.contains('printableMarker')
         )
       ) {
         markers.push(current);
@@ -178,8 +179,8 @@ const PrintView = ({
     // Layer for markers
     const layer = global.L.featureGroup();
     layer.on('add', () => {
-      // Hide all markers from screen readers
-      document.querySelectorAll('.leaflet-marker-icon').forEach((item) => {
+      // Hide print map markers from screen readers (scoped to this map)
+      mymap.getContainer().querySelectorAll('.leaflet-marker-icon').forEach((item) => {
         item.setAttribute('tabindex', '-1');
         item.setAttribute('aria-hidden', 'true');
       });
@@ -211,7 +212,8 @@ const PrintView = ({
           const units = getClusteredUnits(marker);
           description.units = units;
         } else {
-          description.units = [marker.options.customUnitData];
+          // A marker can list several items in the legend
+          description.units = marker.options.printUnits ?? [marker.options.customUnitData];
         }
 
         let coordinates;

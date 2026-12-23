@@ -10,7 +10,15 @@ const NatureTrails = () => {
   const blueColor = 'rgba(0, 0, 153, 255)';
   const dashPattern = '12 9';
 
-  return <Trails selectedTrails={selectedNatureTrails} color={blueColor} pattern={dashPattern} />;
+  return (
+    <Trails
+      selectedTrails={selectedNatureTrails}
+      color={blueColor}
+      pattern={dashPattern}
+      descriptionKey="natureTrails"
+      titleId="map.content.trail.nature"
+    />
+  );
 };
 
 export default NatureTrails;

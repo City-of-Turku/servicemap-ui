@@ -53,6 +53,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
   // culture routes
   const [showCultureRoutes, setShowCultureRoutes] = useState(false);
   const [cultureRouteId, setCultureRouteId] = useState();
+  const [cultureRouteUnitToShow, setCultureRouteUnitToShow] = useState(null);
 
   // cars and parking
   const [showRentalCars, setShowRentalCars] = useState(false);
@@ -109,6 +110,9 @@ const MobilityPlatformContextProvider = ({ children }) => {
   const [showAccessibilityAreas, setShowAccessibilityAreas] = useState(accessibilityAreasInitial);
   const [accessibilityAreasData, setAccessibilityAreasData] = useState([]);
 
+  // accessibility zones (bus stops, schools and kindergartens)
+  const [accessibilityZoneSelections, setAccessibilityZoneSelections] = useState([]);
+
   // skiing and ice-skating
   const [showSportsMaintenance, setShowSportsMaintenance] = useState(false);
   const [sportsMaintenancePeriod, setSportsMaintenancePeriod] = useState(null);
@@ -147,6 +151,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // culture routes
     showCultureRoutes,
     cultureRouteId,
+    cultureRouteUnitToShow,
     // cars and parking
     showRentalCars,
     showGasFillingStations,
@@ -194,6 +199,8 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // units
     showAccessibilityAreas,
     accessibilityAreasData,
+    // accessibility zones
+    accessibilityZoneSelections,
     // skiing and ice-skating
     showSportsMaintenance,
     sportsMaintenancePeriod,
@@ -232,6 +239,7 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // culture routes
     setShowCultureRoutes,
     setCultureRouteId,
+    setCultureRouteUnitToShow,
     // cars and parking
     setShowRentalCars,
     setShowGasFillingStations,
@@ -279,6 +287,8 @@ const MobilityPlatformContextProvider = ({ children }) => {
     // units
     setShowAccessibilityAreas,
     setAccessibilityAreasData,
+    // accessibility zones
+    setAccessibilityZoneSelections,
     // skiing and ice-skating
     setShowSportsMaintenance,
     setSportsMaintenancePeriod,
