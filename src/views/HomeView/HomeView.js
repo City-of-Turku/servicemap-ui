@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import styled from '@emotion/styled';
 import { NewsInfo, SearchBar, SettingsComponent } from '../../components';
 import config from '../../../config';
+import { SHOW_MAIN_SEARCH, SHOW_SERVICE_LIST } from '../../utils/featureFlags';
 import CardSmall from '../../components/CardSmall/CardSmall';
 import areaServices from '../../assets/images/area-services.jpg';
 import serviceTree from '../../assets/images/service-tree.jpg';
@@ -48,12 +49,14 @@ const HomeView = (props) => {
       <StyledContainer>
         {areaSelection}
         {mobilityMap}
-        <CardSmall
-          image={isExternalTheme ? serviceTreeTku : serviceTree}
-          headerMessageID="general.pageTitles.serviceTree.title"
-          messageID="home.buttons.services"
-          onClick={() => navigator.push('serviceTree')}
-        />
+        {SHOW_SERVICE_LIST && (
+          <CardSmall
+            image={isExternalTheme ? serviceTreeTku : serviceTree}
+            headerMessageID="general.pageTitles.serviceTree.title"
+            messageID="home.buttons.services"
+            onClick={() => navigator.push('serviceTree')}
+          />
+        )}
         <NewsInfo showCount={2} />
       </StyledContainer>
     );
@@ -61,8 +64,8 @@ const HomeView = (props) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <SearchBar hideBackButton header />
-      <SettingsComponent />
+      {SHOW_MAIN_SEARCH && <SearchBar hideBackButton header />}
+      <SettingsComponent variant={SHOW_MAIN_SEARCH ? undefined : 'paddingTopSettings'} />
       {renderNavigationOptions()}
     </div>
   );

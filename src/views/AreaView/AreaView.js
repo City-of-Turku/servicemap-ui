@@ -31,6 +31,7 @@ import StatisticalDistrictList from './components/StatisticalDistrictList';
 import useMobileStatus from '../../utils/isMobile';
 import MapUtility from '../../utils/mapUtility';
 import config from '../../../config';
+import { SHOW_AREA_SERVICES } from '../../utils/featureFlags';
 
 const AreaView = ({
   setSelectedDistrictType,
@@ -111,8 +112,11 @@ const AreaView = ({
       .then(districts => {
         setDistrictAddressData({
           address: selectedAddress,
-          districts,
+          districts: Array.isArray(districts) ? districts : [],
         });
+      })
+      .catch(() => {
+        setDistrictAddressData({ address: selectedAddress, districts: [] });
       });
   };
 
@@ -154,6 +158,7 @@ const AreaView = ({
   }, [selectedAddress]);
 
   useEffect(() => {
+    if (!SHOW_AREA_SERVICES) return;
     selectedSubdistricts.forEach(district => {
       // Fetch geographical districts unless currently fetching or already fetched
       if (!unitsFetching.includes(district)
@@ -254,7 +259,10 @@ const AreaView = ({
       // Set address from url paramters
       if (searchParams.lat && searchParams.lng) {
         fetchAddress({ lat: searchParams.lat, lng: searchParams.lng })
-          .then(data => setSelectedAddress(data));
+          .then(data => {
+            if (data) setSelectedAddress(data);
+          })
+          .catch(() => {});
       }
     } else if (!districtData.length) { // Arriving to page first time, without url parameters
       fetchDistricts();

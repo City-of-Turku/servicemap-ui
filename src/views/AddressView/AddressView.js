@@ -14,6 +14,7 @@ import { focusToPosition, useMapFocusDisabled } from '../MapView/utils/mapAction
 import fetchAdministrativeDistricts from './utils/fetchAdministrativeDistricts';
 import config from '../../../config';
 import { parseSearchParams } from '../../utils';
+import { SHOW_MAIN_SEARCH, SHOW_NEARBY_TAB } from '../../utils/featureFlags';
 import { getAddressText } from '../../utils/address';
 import useLocaleText from '../../utils/useLocaleText';
 import { getCategoryDistricts } from '../AreaView/utils/districtDataHelper';
@@ -94,7 +95,8 @@ const AddressView = (props) => {
     setAdminDistricts(null);
     // Fetch administrative districts data
     fetchAdministrativeDistricts(lnglat)
-      .then(response => setAdminDistricts(response));
+      .then(response => setAdminDistricts(response))
+      .catch(() => setAdminDistricts([]));
   };
 
   const fetchUnits = (lnglat) => {
@@ -104,7 +106,8 @@ const AddressView = (props) => {
           unit.object_type = 'unit';
         });
         setAddressUnits(units);
-      });
+      })
+      .catch(() => setAddressUnits([]));
   };
 
   const handleAddressData = (address) => {
@@ -133,6 +136,10 @@ const AddressView = (props) => {
         } else {
           setError(intl.formatMessage({ id: 'address.error' }));
         }
+      })
+      .catch(() => {
+        setIsFetching(false);
+        setError(intl.formatMessage({ id: 'address.error' }));
       });
   };
 
@@ -162,7 +169,7 @@ const AddressView = (props) => {
   const renderTopBar = () => (
     <>
       <DesktopComponent>
-        <SearchBar margin />
+        {SHOW_MAIN_SEARCH ? <SearchBar margin /> : <div className={classes.hiddenSearchSpacing} />}
         <TitleBar
           sticky
           icon={<AddressIcon className={classes.titleIcon} />}
@@ -285,8 +292,10 @@ const AddressView = (props) => {
 
 
   // Render component
-  const tabs = [
-    {
+  const tabs = [];
+  // AZ-26460: nearby tab hidden; kept if it would be the only tab available
+  if (SHOW_NEARBY_TAB || !config.showAreaSelection) {
+    tabs.push({
       ariaLabel: intl.formatMessage({ id: 'address.nearby' }),
       component: renderNearbyList(),
       data: units,
@@ -296,8 +305,8 @@ const AddressView = (props) => {
       onClick: () => {
         setToRender('units');
       },
-    },
-  ];
+    });
+  }
 
   // Show/Hide nearby service tab dynamically, show only if area selection is shown
   if (config.showAreaSelection) {
@@ -318,8 +327,9 @@ const AddressView = (props) => {
   useEffect(() => {
     const searchParams = parseSearchParams(location.search);
     const selectedTab = parseInt(searchParams.t, 10) || 0;
-    if (tabs[selectedTab].onClick) {
-      tabs[selectedTab].onClick();
+    const tab = tabs[selectedTab] || tabs[0];
+    if (tab?.onClick) {
+      tab.onClick();
     }
   }, []);
 

@@ -17,6 +17,7 @@ import { geographicalDistricts } from '../../utils/districtDataHelper';
 import DistrictToggleButton from '../DistrictToggleButton';
 import GeographicalDistrictList from '../GeographicalDistrictList';
 import GeographicalUnitList from '../GeographicalUnitList';
+import { SHOW_AREA_SERVICES } from '../../../../utils/featureFlags';
 import useLocaleText from '../../../../utils/useLocaleText';
 import { getAddressText } from '../../../../utils/address';
 import {
@@ -158,25 +159,27 @@ const GeographicalTab = ({
                   )}
                   collapseContent={(
                     <div className={`${classes.districtServiceList} ${classes.listLevelThree}`}>
-                      <SMAccordion // Unit list accordion
-                        defaultOpen={initialOpenItems.some(item => typeof item === 'number')}
-                        disabled={!filteredSubdistrictUnitsLength}
-                        className={classes.unitsAccordion}
-                        adornment={<FormatListBulleted className={classes.iconPadding} />}
-                        titleContent={(
-                          <Typography className={classes.captionText} variant="caption">
-                            <FormattedMessage
-                              id={`area.geographicalServices.${district.id}`}
-                              values={{ length: filteredSubdistrictUnitsLength }}
+                      {SHOW_AREA_SERVICES && (
+                        <SMAccordion // Unit list accordion
+                          defaultOpen={initialOpenItems.some(item => typeof item === 'number')}
+                          disabled={!filteredSubdistrictUnitsLength}
+                          className={classes.unitsAccordion}
+                          adornment={<FormatListBulleted className={classes.iconPadding} />}
+                          titleContent={(
+                            <Typography className={classes.captionText} variant="caption">
+                              <FormattedMessage
+                                id={`area.geographicalServices.${district.id}`}
+                                values={{ length: filteredSubdistrictUnitsLength }}
+                              />
+                            </Typography>
+                          )}
+                          collapseContent={(
+                            <GeographicalUnitList
+                              initialOpenItems={initialOpenItems}
                             />
-                          </Typography>
-                        )}
-                        collapseContent={(
-                          <GeographicalUnitList
-                            initialOpenItems={initialOpenItems}
-                          />
-                        )}
-                      />
+                          )}
+                        />
+                      )}
                       <GeographicalDistrictList // District selection list
                         district={district}
                         map={map}
