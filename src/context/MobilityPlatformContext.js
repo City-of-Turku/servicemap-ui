@@ -105,6 +105,10 @@ const MobilityPlatformContextProvider = ({ children }) => {
   const [showAirports, setShowAirports] = useState(false);
   const [showPortInfo, setShowPortInfo] = useState(false);
   const [showTaxiStands, setshowTaxiStands] = useState(false);
+  const [showFoliLines, setShowFoliLines] = useState(false);
+  const [foliLineSelections, setFoliLineSelections] = useState([]);
+  const [foliLines, setFoliLines] = useState([]);
+  const [selectAllFoliLinesOnLoad, setSelectAllFoliLinesOnLoad] = useState(false);
 
   // units
   const [showAccessibilityAreas, setShowAccessibilityAreas] = useState(accessibilityAreasInitial);
@@ -196,6 +200,10 @@ const MobilityPlatformContextProvider = ({ children }) => {
     showAirports,
     showPortInfo,
     showTaxiStands,
+    showFoliLines,
+    foliLineSelections,
+    foliLines,
+    selectAllFoliLinesOnLoad,
     // units
     showAccessibilityAreas,
     accessibilityAreasData,
@@ -284,6 +292,10 @@ const MobilityPlatformContextProvider = ({ children }) => {
     setShowAirports,
     setShowPortInfo,
     setshowTaxiStands,
+    setShowFoliLines,
+    setFoliLineSelections,
+    setFoliLines,
+    setSelectAllFoliLinesOnLoad,
     // units
     setShowAccessibilityAreas,
     setAccessibilityAreasData,

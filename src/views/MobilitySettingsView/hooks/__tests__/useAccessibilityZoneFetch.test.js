@@ -1,5 +1,5 @@
-import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
+import { renderHook } from '../../../../../jestUtils';
 import useAccessibilityZoneFetch from '../useAccessibilityZoneFetch';
 import {
   fetchMobilityDataWithoutGeometry,
@@ -14,17 +14,6 @@ const area = (name, kulkumuoto) => ({
 });
 
 const busStopsOpen = { busStops: true, schools: false };
-
-// renderHook is not available in this version of testing-library.
-const renderHook = hook => {
-  const result = { current: null };
-  const TestComponent = () => {
-    result.current = hook();
-    return null;
-  };
-  render(<TestComponent />);
-  return { result };
-};
 
 describe('useAccessibilityZoneFetch', () => {
   let warn;

@@ -30,6 +30,9 @@ import useSpeedLimitZoneFetch from './hooks/useSpeedLimitZoneFetch';
 import useParkingChargeZoneFetch from './hooks/useParkingChargeZoneFetch';
 import useAccessibilityZoneFetch from './hooks/useAccessibilityZoneFetch';
 import { accessibilityZoneCategories } from '../../components/MobilityPlatform/AccessibilityZones/utils/utils';
+import useFoliLineFetch from './hooks/useFoliLineFetch';
+import useFoliLineSelection from './hooks/useFoliLineSelection';
+import { toggleSelection } from './utils/utils';
 import TitleBar from '../../components/TitleBar';
 import CityBikeInfo from './components/CityBikeInfo';
 import EmptyRouteList from './components/EmptyRouteList';
@@ -39,6 +42,7 @@ import ParkingChargeZoneList from './components/ParkingChargeZoneList';
 import ScooterProviderList from './components/ScooterProviderList';
 import SMAccordion from '../../components/SMAccordion';
 import SpeedLimitZonesList from './components/SpeedLimitZonesList';
+import FoliLineList from './components/FoliLineList';
 import RouteList from './components/RouteList';
 import StreetMaintenanceList from './components/StreetMaintenanceList';
 import MobilityToggleButton from './components/MobilityToggleButton';
@@ -65,6 +69,7 @@ const MobilitySettingsView = ({ navigator }) => {
   const [openCultureRouteList, setOpenCultureRouteList] = useState(false);
   const [openBicycleRouteList, setOpenBicycleRouteList] = useState(false);
   const [openSpeedLimitList, setOpenSpeedLimitList] = useState(false);
+  const [openFoliLineList, setOpenFoliLineList] = useState(false);
   const [openParkingChargeZoneList, setOpenParkingChargeZoneList] = useState(false);
   const [openScooterProviderList, setOpenScooterProviderList] = useState(false);
   const [openStreetMaintenanceSelectionList, setOpenStreetMaintenanceSelectionList] = useState(false);
@@ -180,6 +185,7 @@ const MobilitySettingsView = ({ navigator }) => {
     setShowRailwayStations,
     showTaxiStands,
     setshowTaxiStands,
+    showFoliLines,
     showAirMonitoringStations,
     setShowAirMonitoringStations,
     showParkAndRideBikes,
@@ -294,6 +300,12 @@ const MobilitySettingsView = ({ navigator }) => {
   const {
     accessibilityZoneGroups, accessibilityZoneErrors, retryAccessibilityZoneFetch,
   } = useAccessibilityZoneFetch(openAccessibilityZoneLists);
+  const {
+    foliLineList, isLoading: isFoliLineListLoading, hasError: hasFoliLineError, retryFoliLineFetch,
+  } = useFoliLineFetch(openFoliLineList);
+  const {
+    foliLineSelections, foliLinesToggle, setFoliLineState, selectAllFoliLines, selectNoFoliLines,
+  } = useFoliLineSelection(foliLineList, openFoliLineList, setOpenFoliLineList);
 
   const optionsPaavoTrails = {
     type_name: 'PaavonPolku',
@@ -506,7 +518,12 @@ const MobilitySettingsView = ({ navigator }) => {
     checkVisibilityValues(showAirports, setOpenPublicTransportSettings);
     checkVisibilityValues(showPortInfo, setOpenPublicTransportSettings);
     checkVisibilityValues(showTaxiStands, setOpenPublicTransportSettings);
-  }, [showBusStops, showRailwayStations, showAirports, showPortInfo, showTaxiStands]);
+    checkVisibilityValues(showFoliLines, setOpenPublicTransportSettings);
+  }, [showBusStops, showRailwayStations, showAirports, showPortInfo, showTaxiStands, showFoliLines]);
+
+  useEffect(() => {
+    checkVisibilityValues(showFoliLines, setOpenFoliLineList);
+  }, [showFoliLines]);
 
   useEffect(() => {
     checkVisibilityValues(showAirMonitoringStations, setOpenAirMonitoringSettings);
@@ -1153,10 +1170,7 @@ const MobilitySettingsView = ({ navigator }) => {
   };
 
   const setSpeedLimitState = limitItem => {
-    if (!speedLimitSelections.includes(limitItem)) {
-      setSpeedLimitSelections(speedLimitSelections => [...speedLimitSelections, limitItem]);
-      setShowSpeedLimitZones(true);
-    } else setSpeedLimitSelections(speedLimitSelections.filter(item => item !== limitItem));
+    toggleSelection(speedLimitSelections, limitItem, setSpeedLimitSelections, () => setShowSpeedLimitZones(true));
   };
 
   const parkingChargeZonesListToggle = () => {
@@ -1573,6 +1587,12 @@ const MobilitySettingsView = ({ navigator }) => {
       msgId: 'mobilityPlatform.menu.show.taxiStands',
       checkedValue: showTaxiStands,
       onChangeValue: taxiStationsToggle,
+    },
+    {
+      type: 'foliLines',
+      msgId: 'mobilityPlatform.menu.show.foliLines',
+      checkedValue: openFoliLineList,
+      onChangeValue: foliLinesToggle,
     },
   ];
 
@@ -2024,6 +2044,11 @@ const MobilitySettingsView = ({ navigator }) => {
       type: 'taxiStationsInfo',
       component: <InfoTextBox infoText="mobilityPlatform.info.taxiStands" />,
     },
+    {
+      visible: showFoliLines,
+      type: 'foliLinesInfo',
+      component: <InfoTextBox infoText="mobilityPlatform.info.foliLines" />,
+    },
   ];
 
   const infoTextsRoadworks = [
@@ -2208,6 +2233,17 @@ const MobilitySettingsView = ({ navigator }) => {
   const renderPublicTransportSettings = () => (
     <>
       {renderSettings(openPublicTransportSettings, publicTransportControlTypes)}
+      <FoliLineList
+        openFoliLineList={openFoliLineList}
+        foliLineList={foliLineList}
+        foliLineSelections={foliLineSelections}
+        setState={setFoliLineState}
+        selectAll={selectAllFoliLines}
+        selectNone={selectNoFoliLines}
+        isLoading={isFoliLineListLoading}
+        loadError={hasFoliLineError}
+        onRetry={retryFoliLineFetch}
+      />
       {renderInfoTexts(infoTextsPublicTransport)}
     </>
   );

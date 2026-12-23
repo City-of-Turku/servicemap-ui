@@ -2,6 +2,7 @@ import {
   fetchMobileUnitGeometries,
   fetchMobilityDataWithoutGeometry,
   fetchMobilityMapData,
+  fetchMobilityMapDataOrThrow,
 } from '../mobilityPlatformRequests';
 
 const mockResponse = results => Promise.resolve({ json: () => Promise.resolve({ results }) });
@@ -146,6 +147,21 @@ describe('accessibility zone requests', () => {
 
     expect(await fetchMobileUnitGeometries(['a', 'b'])).toEqual([units.a]);
     expect(global.fetch.mock.calls[0][0]).toContain('latlon=true');
+  });
+
+  it('returns the units with valid geometry', async () => {
+    const line = { id: 'a', geometry_coords: [[60.1, 22.1], [60.2, 22.2]] };
+    global.fetch = jest.fn(() => Promise.resolve({
+      ok: true, json: () => Promise.resolve({ results: [line, { id: 'b', geometry_coords: '' }] }),
+    }));
+
+    expect(await fetchMobilityMapDataOrThrow({ type_name: 'FoliRoute', latlon: true })).toEqual([line]);
+    expect(global.fetch.mock.calls[0][0]).toContain('type_name=FoliRoute');
+  });
+
+  it('rejects when fetching the map data fails, instead of returning an empty list', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({}) }));
+    await expect(fetchMobilityMapDataOrThrow({ type_name: 'FoliRoute' })).rejects.toThrow('500');
   });
 
   it('rejects when fetching the list fails, instead of returning an empty list', async () => {

@@ -61,15 +61,27 @@ const isValidCoords = coords => {
  */
 const filterValidGeometry = results => (results || []).filter(item => isValidCoords(item?.geometry_coords));
 
+const mobileUnitsUrl = options => `${isApiUrl}/mobility_data/mobile_units?${optionsToParams(options)}`;
+
 const fetchMobilityMapData = async (options, setData, signal) => {
-  const params = optionsToParams(options);
   try {
-    const results = await fetchAllPages(`${isApiUrl}/mobility_data/mobile_units?${params}`, signal);
+    const results = await fetchAllPages(mobileUnitsUrl(options), signal);
     setData(filterValidGeometry(results));
   } catch (err) {
     console.warn(err.message);
   }
 };
+
+/**
+ * Like fetchMobilityMapData, but returns the units with valid geometry and rejects when the fetch fails,
+ * so that the caller can tell a failed fetch from an empty result.
+ * @param {Object} options
+ * @param {AbortSignal} signal
+ * @returns {Promise<Array>}
+ */
+const fetchMobilityMapDataOrThrow = async (options, signal) => filterValidGeometry(
+  await fetchAllPagesOrThrow(mobileUnitsUrl(options), signal),
+);
 
 /**
  * @param {Object} options
@@ -229,6 +241,7 @@ const fetchUnitMaintenanceData = async (options, setData, signal) => {
 export {
   fetchMobilityMapData,
   fetchMobilityDataWithoutGeometry,
+  fetchMobilityMapDataOrThrow,
   fetchMobileUnitGeometries,
   fetchCultureRouteNames,
   fetchBicycleRouteNames,
